@@ -127,23 +127,23 @@ const Book = () => {
             <div className="relative z-10 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="font-body font-bold text-text text-sm uppercase tracking-wider">Parent's Name</label>
-                  <div contentEditable className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors min-h-[58px]" />
+                  <label htmlFor="parentName" className="font-body font-bold text-text text-sm uppercase tracking-wider">Parent's Name</label>
+                  <input type="text" id="parentName" className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors font-body" placeholder="Your full name" />
                 </div>
                 <div className="space-y-2">
-                  <label className="font-body font-bold text-text text-sm uppercase tracking-wider">Contact Number</label>
-                  <div contentEditable className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors min-h-[58px]" />
+                  <label htmlFor="contactNumber" className="font-body font-bold text-text text-sm uppercase tracking-wider">Contact Number</label>
+                  <input type="tel" id="contactNumber" className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors font-body" placeholder="+254 --- --- ---" />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="font-body font-bold text-text text-sm uppercase tracking-wider">Child's Name</label>
-                  <div contentEditable className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors min-h-[58px]" />
+                  <label htmlFor="childName" className="font-body font-bold text-text text-sm uppercase tracking-wider">Child's Name</label>
+                  <input type="text" id="childName" className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors font-body" placeholder="Her name" />
                 </div>
                 <div className="space-y-2">
-                  <label className="font-body font-bold text-text text-sm uppercase tracking-wider">Child's Age</label>
-                  <div contentEditable className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors min-h-[58px]" />
+                  <label htmlFor="childAge" className="font-body font-bold text-text text-sm uppercase tracking-wider">Child's Age</label>
+                  <input type="number" id="childAge" className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors font-body" placeholder="e.g. 5" />
                 </div>
               </div>
 
@@ -169,8 +169,8 @@ const Book = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="font-body font-bold text-text text-sm uppercase tracking-wider">Special Notes (Optional)</label>
-                <div contentEditable className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors min-h-[120px]" />
+                <label htmlFor="notes" className="font-body font-bold text-text text-sm uppercase tracking-wider">Special Notes (Optional)</label>
+                <textarea id="notes" rows="4" className="w-full p-4 bg-bg rounded-2xl border border-border focus:outline-none focus:border-primary transition-colors font-body resize-none" placeholder="Any special needs or favorite characters?" />
               </div>
 
               <motion.button 

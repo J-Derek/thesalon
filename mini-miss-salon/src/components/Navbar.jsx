@@ -1,18 +1,14 @@
 import { useState, useEffect } from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Crown } from 'lucide-react';
-import { clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-
-function cn(...inputs) {
-  return twMerge(clsx(inputs));
-}
+import { Menu, Crown } from 'lucide-react';
+import { cn } from '../lib/utils';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -94,7 +90,7 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Bottom Sheet Overlay */}
       <AnimatePresence>
         {isOpen && (
           <>
@@ -104,49 +100,36 @@ const Navbar = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[60]"
+              className="fixed inset-0 bg-black/40 z-40 md:hidden backdrop-blur-[2px]"
             />
-
-            {/* Drawer */}
+            {/* Bottom Sheet */}
             <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 bottom-0 w-[80%] max-w-sm bg-white z-[70] shadow-2xl p-8 flex flex-col"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              className="fixed bottom-0 left-0 right-0 z-50 md:hidden rounded-t-[2.5rem] bg-white shadow-2xl px-6 pt-4 pb-10"
             >
-              <div className="flex items-center justify-between mb-12">
-                <div className="flex items-center gap-2">
-                  <Crown className="w-8 h-8 text-primary" />
-                  <span className="font-heading text-2xl font-bold text-text">
-                    Mini Miss
-                  </span>
-                </div>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-2 text-text hover:text-primary transition-colors"
-                >
-                  <X className="w-7 h-7" />
-                </button>
-              </div>
-
-              <nav className="flex flex-col gap-6">
+              {/* Drag Handle */}
+              <div className="w-12 h-1.5 rounded-full bg-gray-200 mx-auto mb-8" />
+              
+              {/* Nav Links — staggered in */}
+              <nav className="flex flex-col gap-2">
                 {navLinks.map((link, i) => (
                   <motion.div
                     key={link.path}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 + i * 0.1 }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.07 }}
                   >
                     <NavLink
                       to={link.path}
                       onClick={() => setIsOpen(false)}
-                      className={({ isActive }) =>
-                        cn(
-                          'text-3xl font-heading font-bold transition-colors',
-                          isActive ? 'text-primary' : 'text-text'
-                        )
-                      }
+                      className="block py-4 px-6 rounded-2xl text-xl font-heading font-bold transition-all"
+                      style={({ isActive }) => ({
+                        color: isActive ? 'var(--clr-primary)' : 'var(--clr-text)',
+                        background: isActive ? 'var(--clr-bg)' : 'transparent'
+                      })}
                     >
                       {link.name}
                     </NavLink>
@@ -154,20 +137,18 @@ const Navbar = () => {
                 ))}
               </nav>
 
-              <div className="mt-auto">
-                <Link
-                  to="/book"
-                  onClick={() => setIsOpen(false)}
-                  className="w-full"
-                >
-                  <motion.button 
-                    whileTap={{ scale: 0.97 }}
-                    className="btn-primary w-full text-xl py-4"
-                  >
-                    Book Appointment
-                  </motion.button>
-                </Link>
-              </div>
+              {/* Book Now CTA inside sheet */}
+              <motion.button
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.35 }}
+                whileTap={{ scale: 0.97 }}
+                className="w-full mt-8 py-5 rounded-full text-white font-bold text-lg shadow-lg shadow-primary/20"
+                style={{ background: 'var(--clr-primary)' }}
+                onClick={() => { navigate('/book'); setIsOpen(false) }}
+              >
+                👑 Book an Appointment
+              </motion.button>
             </motion.div>
           </>
         )}

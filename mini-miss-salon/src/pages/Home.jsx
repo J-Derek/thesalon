@@ -1,6 +1,93 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Shield, Heart, Diamond, Calendar, ArrowRight, Star } from 'lucide-react';
+import { Shield, Heart, Diamond, Calendar, ArrowRight, Star, Crown, Sparkles, Hand, Gift } from 'lucide-react';
+import { cn } from '../lib/utils';
+
+const NervousQueenGuide = () => {
+  const steps = [
+    {
+      icon: <Gift className="w-8 h-8" />,
+      title: 'A Warm Welcome',
+      desc: "From the moment she walks in, she's greeted with a smile, a pink drink, and a warm hug."
+    },
+    {
+      icon: <Crown className="w-8 h-8" />,
+      title: 'The Royal Throne',
+      desc: "She gets her own special princess chair — elevated, colourful, and made just for little ones."
+    },
+    {
+      icon: <Hand className="w-8 h-8" />,
+      title: 'Gentle Hands Only',
+      desc: "Our stylists move at her pace. Patient, soft, and always making sure she's comfortable."
+    },
+    {
+      icon: <Sparkles className="w-8 h-8" />,
+      title: 'The Big Reveal',
+      desc: "She sees herself in the mirror and lights up. That moment? That's why we do this."
+    }
+  ];
+
+  return (
+    <section className="py-20 px-6">
+      <div className="max-w-5xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <motion.span
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 400, damping: 10 }}
+            className="inline-block px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.25em] mb-6 shadow-lg shadow-gold/20"
+            style={{ background: 'var(--clr-gold)', color: 'white' }}
+          >
+            First Visit?
+          </motion.span>
+          <h2 className="text-4xl font-heading font-black" style={{ color: 'var(--clr-text)' }}>
+            Here's the Magic ✨
+          </h2>
+          <p className="mt-3 text-base max-w-lg mx-auto font-body" style={{ color: 'var(--clr-muted)' }}>
+            We know visiting a new salon can feel big for a little one. Here's exactly what her Mini Miss experience looks like.
+          </p>
+        </motion.div>
+
+        <div
+          className="rounded-[3rem] p-8 md:p-12 border-4 shadow-inner"
+          style={{ background: 'var(--clr-white)', borderColor: 'var(--clr-bg)' }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+            {steps.map((step, i) => (
+              <motion.div
+                key={step.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.12 }}
+                className="text-center"
+              >
+                <div
+                  className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-primary shadow-sm"
+                  style={{ background: 'var(--clr-bg)' }}
+                >
+                  {step.icon}
+                </div>
+                <h4 className="font-bold text-base mb-1 font-heading" style={{ color: 'var(--clr-primary)' }}>
+                  {step.title}
+                </h4>
+                <p className="text-xs leading-relaxed font-body" style={{ color: 'var(--clr-muted)' }}>
+                  {step.desc}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 const Home = () => {
   const containerVariants = {
@@ -44,6 +131,8 @@ const Home = () => {
       desc: "No waiting, no rushing. Just full, undivided attention for your queen."
     }
   ];
+
+  const heroImage = "https://images.pexels.com/photos/15729792/pexels-photo-15729792.jpeg?auto=compress&cs=tinysrgb&w=1200";
 
   return (
     <motion.div
@@ -91,30 +180,30 @@ const Home = () => {
             </motion.div>
           </motion.div>
 
-          {/* Image Content */}
+          {/* Image Content - Fix 1: Arch of Royalty */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="order-1 lg:order-2 relative"
           >
-            <div className="relative aspect-[4/5] rounded-[2rem] overflow-hidden shadow-2xl">
-              <img
-                src="https://plus.unsplash.com/premium_photo-1664303457996-b9182eac103a?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                alt="Mini Miss Spa Hero - Premium African hair styling"
-                className="w-full h-full object-cover"
-                loading="lazy"
-                onError={(e) => { e.target.src = 'https://placehold.co/600x400/FFF0F5/D63A7A?text=Mini+Miss'; }}
+            <div className="relative group">
+              <motion.div
+                animate={{ rotate: [0, 1, -1, 0] }}
+                transition={{ duration: 5, repeat: Infinity }}
+                className="absolute -inset-4 rounded-[3rem] blur-2xl"
+                style={{ background: 'var(--clr-gold)', opacity: 0.2 }}
               />
-              {/* Floating Badge */}
-              <div className="absolute top-6 right-6 bg-white py-3 px-6 rounded-full shadow-xl flex items-center gap-2">
-                <Crown className="w-5 h-5 text-gold" />
-                <span className="font-body font-bold text-text text-sm">By Appointment Only</span>
+              <div className="relative aspect-[4/5] rounded-t-[10rem] rounded-b-[2rem] overflow-hidden border-8 border-white shadow-2xl">
+                <img
+                  src={heroImage}
+                  alt="Little girl getting her hair styled at Mini Miss Salon"
+                  className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-700"
+                  loading="lazy"
+                  onError={(e) => { e.target.src = 'https://placehold.co/520x640/FFF0F5/D63A7A?text=Mini+Miss' }}
+                />
               </div>
             </div>
-            {/* Decorative Gold Frame */}
-            <div className="absolute -top-4 -left-4 w-24 h-24 border-t-4 border-l-4 border-gold rounded-tl-[2rem] -z-10" />
-            <div className="absolute -bottom-4 -right-4 w-24 h-24 border-b-4 border-r-4 border-gold rounded-br-[2rem] -z-10" />
           </motion.div>
         </div>
       </section>
@@ -153,6 +242,9 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* Fix 4: Nervous Queen Guide */}
+      <NervousQueenGuide />
 
       {/* Services Preview Section */}
       <section className="py-24 bg-bg relative overflow-hidden">
@@ -221,9 +313,9 @@ const Home = () => {
           {[
             "https://images.pexels.com/photos/17355155/pexels-photo-17355155.jpeg?auto=compress&cs=tinysrgb&w=600",
             "https://images.pexels.com/photos/14421111/pexels-photo-14421111.jpeg?auto=compress&cs=tinysrgb&w=600",
-            "https://images.unsplash.com/photo-1595959183082-7b570b7e08e2?q=80&w=600&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1596462502278-27bfdc4033c8?q=80&w=600&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1532911557891-d12f6b98dddc?q=80&w=600&auto=format&fit=crop",
+            "https://images.pexels.com/photos/15714002/pexels-photo-15714002.jpeg?auto=compress&cs=tinysrgb&w=800",
+            "https://images.pexels.com/photos/15713998/pexels-photo-15713998.jpeg?auto=compress&cs=tinysrgb&w=800",
+            "https://images.pexels.com/photos/18069154/pexels-photo-18069154.jpeg?auto=compress&cs=tinysrgb&w=800",
             "https://images.pexels.com/photos/18069189/pexels-photo-18069189.jpeg?auto=compress&cs=tinysrgb&w=600",
             "https://images.pexels.com/photos/4671331/pexels-photo-4671331.jpeg?auto=compress&cs=tinysrgb&w=600",
             "https://images.pexels.com/photos/18790491/pexels-photo-18790491.jpeg?auto=compress&cs=tinysrgb&w=600"
@@ -275,14 +367,5 @@ const Home = () => {
     </motion.div>
   );
 };
-
-// Re-defining Crown if needed or importing
-import { Crown } from 'lucide-react';
-import { clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-
-function cn(...inputs) {
-  return twMerge(clsx(inputs));
-}
 
 export default Home;
