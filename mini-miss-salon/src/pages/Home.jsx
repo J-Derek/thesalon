@@ -309,10 +309,10 @@ const Home = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { name: "Braids & Plaits", price: "KSh 1,500", img: "https://images.pexels.com/photos/16193016/pexels-photo-16193016/free-photo-of-a-young-girl-doing-pigtails.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" },
-              { name: "Blowouts", price: "KSh 1,200", img: "/images/blowout-service.png" },
-              { name: "Mini Manicure", price: "KSh 800", img: "https://images.pexels.com/photos/7607813/pexels-photo-7607813.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" },
-              { name: "Mini Pedicure", price: "KSh 1,000", img: "https://images.pexels.com/photos/6310631/pexels-photo-6310631.jpeg?auto=compress&cs=tinysrgb&w=500&dpr=1" }
+              { name: "Braids & Plaits", price: "KSh 1,500", img: "https://play-lh.googleusercontent.com/K95y-L88Rky6vm6UNkAKFCsPg27Nqe87AdM7aztxH46o-VHLNUxBVT-dAUktip8PFg=w526-h296-rw" },
+              { name: "Blowouts", price: "KSh 1,200", img: "https://i.ytimg.com/vi/o3ViSPJjcHg/sddefault.jpg" },
+              { name: "Mini Manicure", price: "KSh 800", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2P4NtzeU0iVwmXSNmFHEfB53I4FITAbaWtw&s" },
+              { name: "Mini Pedicure", price: "KSh 1,000", img: "https://thumbs.dreamstime.com/b/manicure-pedicure-blue-nails-tan-african-hands-feet-red-flower-spa-concept-manicure-pedicure-blue-nails-tan-african-182368764.jpg" }
             ].map((service, index) => (
               <motion.div
                 key={index}
