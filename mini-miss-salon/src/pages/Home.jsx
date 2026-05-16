@@ -46,17 +46,16 @@ const NervousQueenGuide = () => {
           >
             First Visit?
           </motion.span>
-          <h2 className="text-4xl font-heading font-black" style={{ color: 'var(--clr-text)' }}>
-            Here's the Magic ✨
+          <h2 className="text-4xl font-heading font-black flex items-center justify-center gap-3" style={{ color: 'var(--clr-text)' }}>
+            Here's the Magic <Sparkles className="text-gold" size={28} strokeWidth={1.5} />
           </h2>
           <p className="mt-3 text-base max-w-lg mx-auto font-body" style={{ color: 'var(--clr-muted)' }}>
-            We know visiting a new salon can feel big for a little one. Here's exactly what her Mini Miss experience looks like.
+            We know visiting a new salon can feel big for a little one. Here's exactly what her Minnie Miss experience looks like.
           </p>
         </motion.div>
 
         <div
-          className="rounded-[3rem] p-8 md:p-12 border-4 shadow-inner"
-          style={{ background: 'var(--clr-white)', borderColor: 'var(--clr-bg)' }}
+          className="p-4"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
             {steps.map((step, i) => (
@@ -66,18 +65,29 @@ const NervousQueenGuide = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.12 }}
-                className="text-center"
+                whileHover={{ y: -6, boxShadow: '0 24px 64px rgba(214,58,122,0.13)' }}
+                className="relative bg-white p-8 group transition-all duration-500"
+                style={{
+                  borderRadius: i % 2 === 0 ? '48px 12px 48px 12px' : '12px 48px 12px 48px',
+                  boxShadow: '0 12px 56px rgba(214, 58, 122, 0.07), 0 2px 8px rgba(0,0,0,0.03)'
+                }}
               >
+                {/* Gold Accent Line */}
+                <div 
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-[40%]" 
+                  style={{ background: 'var(--clr-gold)', borderRadius: '0 2px 2px 0' }}
+                />
+
                 <div
-                  className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-primary shadow-sm"
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 text-primary"
                   style={{ background: 'var(--clr-bg)' }}
                 >
                   {step.icon}
                 </div>
-                <h4 className="font-bold text-base mb-1 font-heading" style={{ color: 'var(--clr-primary)' }}>
+                <h4 className="font-bold text-lg mb-3" style={{ color: 'var(--clr-text)', fontFamily: 'Playfair Display, serif' }}>
                   {step.title}
                 </h4>
-                <p className="text-xs leading-relaxed font-body" style={{ color: 'var(--clr-muted)' }}>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--clr-muted)', fontFamily: 'DM Sans, sans-serif', fontWeight: 300 }}>
                   {step.desc}
                 </p>
               </motion.div>
@@ -132,7 +142,25 @@ const Home = () => {
     }
   ];
 
-  const heroImage = "https://images.pexels.com/photos/15729792/pexels-photo-15729792.jpeg?auto=compress&cs=tinysrgb&w=1200";
+  const heroImage = new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.06 AM.jpeg', import.meta.url).href;
+
+  const galleryImages = [
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.06 AM (1).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.06 AM.jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.07 AM (1).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.07 AM (2).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.07 AM.jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.08 AM (1).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.08 AM (2).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.08 AM (3).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.08 AM.jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.09 AM (1).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.09 AM (2).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.09 AM.jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.10 AM (1).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.10 AM (2).jpeg', import.meta.url).href,
+    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.10 AM.jpeg', import.meta.url).href,
+  ];
 
   return (
     <motion.div
@@ -157,7 +185,7 @@ const Home = () => {
               Where Little <span className="text-primary italic">Queens</span> Are Pampered
             </motion.h1>
             <motion.p variants={itemVariants} className="text-lg md:text-xl font-body text-muted leading-relaxed mb-10 max-w-xl">
-              Welcome to Mini Miss Spa & Salon, Kenya's most magical space designed just for little girls.
+              Welcome to Minnie Miss Spa & Salon, Kenya's most magical space designed just for little girls.
               From gorgeous hairstyles to delightful mani-pedis, every visit is a treat your little one will never forget.
             </motion.p>
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center gap-4">
@@ -197,10 +225,10 @@ const Home = () => {
               <div className="relative aspect-[4/5] rounded-t-[10rem] rounded-b-[2rem] overflow-hidden border-8 border-white shadow-2xl">
                 <img
                   src={heroImage}
-                  alt="Little girl getting her hair styled at Mini Miss Salon"
+                  alt="Little girl getting her hair styled at Minnie Miss Salon"
                   className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-700"
                   loading="lazy"
-                  onError={(e) => { e.target.src = 'https://placehold.co/520x640/FFF0F5/D63A7A?text=Mini+Miss' }}
+                  onError={(e) => { e.target.src = 'https://placehold.co/520x640/FFF0F5/D63A7A?text=Minnie+Miss' }}
                 />
               </div>
             </div>
@@ -208,7 +236,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Why Mini Miss Section */}
+      {/* Why Minnie Miss Section */}
       <section className="py-24 bg-white">
         <div className="container mx-auto px-6">
           <motion.div
@@ -217,7 +245,7 @@ const Home = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl md:text-5xl font-heading font-black text-text mb-4">Why Mini Miss?</h2>
+            <h2 className="text-4xl md:text-5xl font-heading font-black text-text mb-4">Why Minnie Miss?</h2>
             <div className="w-24 h-1 bg-gold mx-auto" />
           </motion.div>
 
@@ -229,14 +257,24 @@ const Home = () => {
                 initial={{ opacity: 0, y: 30 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -4 }}
-                className="p-8 bg-bg border border-border rounded-[2rem] hover:shadow-xl transition-all duration-300 group"
+                whileHover={{ y: -6, boxShadow: '0 24px 64px rgba(214,58,122,0.13)' }}
+                className="relative p-8 bg-white transition-all duration-500 group"
+                style={{
+                  borderRadius: index % 2 === 0 ? '48px 12px 48px 12px' : '12px 48px 12px 48px',
+                  boxShadow: '0 12px 56px rgba(214, 58, 122, 0.07), 0 2px 8px rgba(0,0,0,0.03)'
+                }}
               >
-                <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-primary shadow-sm mb-6 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                {/* Gold Accent Line */}
+                <div 
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-[40%]" 
+                  style={{ background: 'var(--clr-gold)', borderRadius: '0 2px 2px 0' }}
+                />
+
+                <div className="w-14 h-14 bg-bg rounded-2xl flex items-center justify-center text-primary mb-6 transition-colors duration-300">
                   {feature.icon}
                 </div>
-                <h3 className="text-xl font-heading font-bold text-text mb-3">{feature.title}</h3>
-                <p className="font-body text-muted leading-relaxed">{feature.desc}</p>
+                <h3 className="text-xl font-bold text-text mb-3" style={{ fontFamily: 'Playfair Display, serif' }}>{feature.title}</h3>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--clr-muted)', fontFamily: 'DM Sans, sans-serif', fontWeight: 300 }}>{feature.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -272,7 +310,7 @@ const Home = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               { name: "Braids & Plaits", price: "KSh 1,500", img: "https://images.pexels.com/photos/16193016/pexels-photo-16193016/free-photo-of-a-young-girl-doing-pigtails.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" },
-              { name: "Blowouts", price: "KSh 1,200", img: "https://images.pexels.com/photos/18069154/pexels-photo-18069154.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" },
+              { name: "Blowouts", price: "KSh 1,200", img: "/images/blowout-service.png" },
               { name: "Mini Manicure", price: "KSh 800", img: "https://images.pexels.com/photos/7607813/pexels-photo-7607813.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" },
               { name: "Mini Pedicure", price: "KSh 1,000", img: "https://images.pexels.com/photos/6310631/pexels-photo-6310631.jpeg?auto=compress&cs=tinysrgb&w=500&dpr=1" }
             ].map((service, index) => (
@@ -290,7 +328,7 @@ const Home = () => {
                   alt={service.name}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   loading="lazy"
-                  onError={(e) => { e.target.src = 'https://placehold.co/600x400/FFF0F5/D63A7A?text=Mini+Miss'; }}
+                  onError={(e) => { e.target.src = 'https://placehold.co/600x400/FFF0F5/D63A7A?text=Minnie+Miss'; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-8">
                   <h3 className="text-2xl font-heading font-bold text-white mb-2">{service.name}</h3>
@@ -302,39 +340,29 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Gallery Strip */}
+      {/* Gallery Section */}
       <section className="py-24 bg-white overflow-hidden">
-        <div className="container mx-auto px-6 mb-12">
-          <h2 className="text-4xl md:text-5xl font-heading font-black text-text text-center">A Glimpse of the Magic</h2>
+        <div className="container mx-auto px-6 mb-16 text-center">
+          <h2 className="text-4xl md:text-5xl font-heading font-black text-text mb-4">Step Inside Minnie Miss</h2>
+          <div className="w-24 h-1 bg-gold mx-auto" />
         </div>
 
-        {/* Masonry feel grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-4">
-          {[
-            "https://images.pexels.com/photos/17355155/pexels-photo-17355155.jpeg?auto=compress&cs=tinysrgb&w=600",
-            "https://images.pexels.com/photos/14421111/pexels-photo-14421111.jpeg?auto=compress&cs=tinysrgb&w=600",
-            "https://images.pexels.com/photos/15714002/pexels-photo-15714002.jpeg?auto=compress&cs=tinysrgb&w=800",
-            "https://images.pexels.com/photos/15713998/pexels-photo-15713998.jpeg?auto=compress&cs=tinysrgb&w=800",
-            "https://images.pexels.com/photos/18069154/pexels-photo-18069154.jpeg?auto=compress&cs=tinysrgb&w=800",
-            "https://images.pexels.com/photos/18069189/pexels-photo-18069189.jpeg?auto=compress&cs=tinysrgb&w=600",
-            "https://images.pexels.com/photos/4671331/pexels-photo-4671331.jpeg?auto=compress&cs=tinysrgb&w=600",
-            "https://images.pexels.com/photos/18790491/pexels-photo-18790491.jpeg?auto=compress&cs=tinysrgb&w=600"
-          ].map((src, i) => (
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 px-6 max-w-7xl mx-auto space-y-6">
+          {galleryImages.map((src, i) => (
             <motion.div
               key={i}
-              whileHover={{ scale: 1.05, zIndex: 10 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className={cn(
-                "rounded-3xl overflow-hidden shadow-md cursor-pointer",
-                i % 3 === 0 ? "aspect-[3/4]" : "aspect-square"
-              )}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.05 }}
+              whileHover={{ scale: 1.03 }}
+              className="relative overflow-hidden rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500"
             >
               <img
                 src={src}
-                alt={`Gallery ${i}`}
-                className="w-full h-full object-cover"
+                alt="Minnie Miss Salon interior — Nairobi"
+                className="w-full h-auto object-cover"
                 loading="lazy"
-                onError={(e) => { e.target.src = 'https://placehold.co/600x400/FFF0F5/D63A7A?text=Mini+Miss'; }}
               />
             </motion.div>
           ))}

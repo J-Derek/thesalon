@@ -10,7 +10,7 @@ const Footer = () => {
         <div className="space-y-6">
           <Link to="/" className="flex items-center gap-2">
             <Crown className="w-8 h-8 text-primary" />
-            <span className="font-heading text-2xl font-bold">Mini Miss</span>
+            <span className="font-heading text-2xl font-bold">Minnie Miss</span>
           </Link>
           <p className="font-body text-gray-300 leading-relaxed max-w-xs">
             Kenya's most magical space designed just for little girls. Where royalty meets fun, and every visit is a treat.
@@ -50,15 +50,15 @@ const Footer = () => {
           <ul className="space-y-4 font-body text-gray-300">
             <li className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-primary shrink-0" />
-              <span>[ADD FULL ADDRESS], Nairobi, Kenya</span>
+              <span>Kilimani, Nairobi, Argwings Kodhek Road</span>
             </li>
             <li className="flex items-center gap-3">
               <Phone className="w-5 h-5 text-primary shrink-0" />
-              <span>[ADD PHONE NUMBER]</span>
+              <span>+254 726 875 953</span>
             </li>
             <li className="flex items-center gap-3">
               <Mail className="w-5 h-5 text-primary shrink-0" />
-              <span>[ADD EMAIL ADDRESS]</span>
+              <span>hello@minniemisssalon.co.ke</span>
             </li>
           </ul>
         </div>
@@ -67,7 +67,7 @@ const Footer = () => {
       {/* Bottom Bar */}
       <div className="container mx-auto px-6 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
         <p className="text-gray-400 text-sm font-body">
-          © 2025 Mini Miss Spa & Salon · Nairobi, Kenya
+          © 2026 Minnie Miss Spa & Salon · Nairobi, Kenya
         </p>
         
         {/* Discreet Partners Link */}

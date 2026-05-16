@@ -28,10 +28,10 @@ const About = () => {
           <div className="relative z-10 aspect-square rounded-[3rem] overflow-hidden shadow-2xl">
             <img 
               src="https://images.pexels.com/photos/18069154/pexels-photo-18069154.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=600" 
-              alt="Mini Miss Story - Happy girl with natural hair"
+              alt="Minnie Miss Story - Happy girl with natural hair"
               className="w-full h-full object-cover"
               loading="lazy"
-              onError={(e) => { e.target.src = 'https://placehold.co/600x400/FFF0F5/D63A7A?text=Mini+Miss'; }}
+              onError={(e) => { e.target.src = 'https://placehold.co/600x400/FFF0F5/D63A7A?text=Minnie+Miss'; }}
             />
           </div>
           {/* Decorative Gold Elements */}
@@ -52,10 +52,10 @@ const About = () => {
             "Every little girl deserves a space where she feels seen, celebrated, and completely at ease."
           </blockquote>
           <p>
-            Mini Miss Spa & Salon was born from a simple but powerful belief — that every little girl deserves a space where she feels seen, celebrated, and completely at ease. We looked around and saw a gap in Kenya: there were very few truly child-friendly spaces where kids could enjoy quality grooming in a safe, comfortable, and joyful environment.
+            Minnie Miss Spa & Salon was born from a simple but powerful belief — that every little girl deserves a space where she feels seen, celebrated, and completely at ease. We looked around and saw a gap in Kenya: there were very few truly child-friendly spaces where kids could enjoy quality grooming in a safe, comfortable, and joyful environment.
           </p>
           <p>
-            So we built one. Mini Miss is designed from the ground up with little ones in mind — from our cosy, cheerful interiors to our gentle, patient staff who are passionate about making every child’s visit a highlight of their week.
+            So we built one. Minnie Miss is designed from the ground up with little ones in mind — from our cosy, cheerful interiors to our gentle, patient staff who are passionate about making every child’s visit a highlight of their week.
           </p>
         </motion.div>
       </section>

@@ -22,6 +22,7 @@ const Navbar = () => {
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services' },
     { name: 'About', path: '/about' },
+    { name: 'Partners', path: '/partners' },
     { name: 'Book', path: '/book' },
   ];
 
@@ -37,7 +38,7 @@ const Navbar = () => {
         <Link to="/" className="flex items-center gap-2 group">
           <Crown className="w-8 h-8 text-primary group-hover:scale-110 transition-transform duration-300" />
           <span className="font-heading text-2xl font-bold text-text">
-            Mini Miss
+            Minnie Miss
           </span>
         </Link>
 
@@ -143,11 +144,12 @@ const Navbar = () => {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.35 }}
                 whileTap={{ scale: 0.97 }}
-                className="w-full mt-8 py-5 rounded-full text-white font-bold text-lg shadow-lg shadow-primary/20"
+                className="w-full mt-8 py-5 rounded-full text-white font-bold text-lg shadow-lg shadow-primary/20 flex items-center justify-center gap-2"
                 style={{ background: 'var(--clr-primary)' }}
                 onClick={() => { navigate('/book'); setIsOpen(false) }}
               >
-                👑 Book an Appointment
+                <Crown size={20} strokeWidth={1.5} />
+                Book an Appointment
               </motion.button>
             </motion.div>
           </>

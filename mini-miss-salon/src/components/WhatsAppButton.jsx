@@ -4,8 +4,8 @@ import { useState } from 'react';
 const WhatsAppButton = () => {
   const [isHovered, setIsHovered] = useState(false);
   
-  const phoneNumber = "254700000000";
-  const message = encodeURIComponent("Hi Mini Miss! I'd like to book an appointment for my daughter.");
+  const phoneNumber = "254726875953";
+  const message = encodeURIComponent("Hi Minnie Miss! I'd like to book an appointment for my daughter.");
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
 
   return (
