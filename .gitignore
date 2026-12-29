@@ -6,3 +6,15 @@ dist/
 scratch/
 *.docx
 skills-lock.json
+.env
+.env.*
+!.env.example
+functions/.env
+functions/.env.*
+!functions/.env.example
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+pubsub-debug.log
+coverage/
