@@ -1,105 +1,120 @@
 @import "tailwindcss";
 
 :root {
-  --clr-bg: #FFF0F5;
-  --clr-white: #FFFFFF;
-  --clr-primary: #D63A7A;
-  --clr-primary-dark: #b02d62;
-  --clr-primary-light: #f2a0c0;
-  --clr-gold: #C9A84C;
+  --clr-bg: #fff8fa;
+  --clr-bg-tint: #fff0f5;
+  --clr-surface: #ffffff;
+  --clr-primary: #c82e6b;
+  --clr-primary-dark: #a82358;
+  --clr-primary-soft: #f6dce7;
+  --clr-gold: #9a7422;
   --clr-gold-light: #e8d5a3;
-  --clr-text: #1a1a2e;
-  --clr-muted: #6b7280;
-  --clr-border: #f5c6da;
-  --clr-surface: #FFFFFF;
-  --clr-accent: 'Playfair Display', serif;
+  --clr-text: #1e1828;
+  --clr-muted: #525266;
+  --clr-border: #f2d4e1;
+  --clr-ink-surface: #1e1828;
+  --clr-whatsapp: #1e9e4b;
 }
 
 @theme {
   --color-bg: var(--clr-bg);
+  --color-bg-tint: var(--clr-bg-tint);
+  --color-surface: var(--clr-surface);
   --color-primary: var(--clr-primary);
   --color-primary-dark: var(--clr-primary-dark);
-  --color-primary-light: var(--clr-primary-light);
+  --color-primary-soft: var(--clr-primary-soft);
   --color-gold: var(--clr-gold);
   --color-gold-light: var(--clr-gold-light);
-  --color-surface: var(--clr-surface);
-  --color-border: var(--clr-border);
   --color-text: var(--clr-text);
   --color-muted: var(--clr-muted);
-  
-  --font-heading: "Sora", sans-serif;
-  --font-body: "DM Sans", sans-serif;
-  --font-accent: "Playfair Display", serif;
+  --color-border: var(--clr-border);
+  --color-ink-surface: var(--clr-ink-surface);
+  --color-whatsapp: var(--clr-whatsapp);
+
+  --font-heading: "Playfair Display", Georgia, serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   @apply bg-bg text-text font-body antialiased;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
 }
 
-/* Film-grain noise overlay — Awwwards signature touch */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  pointer-events: none;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 256px 256px;
-}
-
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4 {
   @apply font-heading;
-  letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .btn-primary {
-  @apply px-8 py-3 rounded-full bg-primary text-white font-semibold transition-all hover:bg-primary-dark active:scale-95;
-  font-family: "Sora", sans-serif;
+  @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3 rounded-full bg-primary text-white font-body font-semibold text-sm sm:text-base transition-all duration-200 hover:bg-primary-dark shadow-[0_6px_20px_rgba(200,46,107,0.22)] hover:shadow-[0_10px_28px_rgba(200,46,107,0.3)] active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed;
 }
 
 .btn-outline {
-  @apply px-8 py-3 rounded-full border-2 border-primary text-primary font-semibold transition-all hover:bg-primary/10 active:scale-95;
-  font-family: "Sora", sans-serif;
+  @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3 rounded-full border-2 border-primary/85 text-primary bg-surface font-body font-semibold text-sm sm:text-base transition-all duration-200 hover:bg-bg-tint active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed;
 }
 
-/* Glassmorphism for Navbar */
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full text-primary font-body font-semibold text-sm transition-colors duration-200 hover:bg-bg-tint cursor-pointer;
+}
+
+.card-editorial {
+  @apply bg-surface border border-border rounded-3xl shadow-[0_8px_32px_rgba(200,46,107,0.05)];
+}
+
+.field-input {
+  @apply w-full min-h-[46px] px-4 py-3 bg-bg rounded-2xl border border-border text-text placeholder:text-muted/65 font-body text-sm sm:text-base transition-colors focus:outline-none focus:border-primary focus:bg-surface;
+}
+
 .nav-blur {
-  background-color: rgba(255, 240, 245, 0.88);
-  backdrop-filter: blur(14px);
+  background-color: rgba(255, 248, 250, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-/* Selection color */
 ::selection {
   background: var(--clr-primary);
-  color: white;
+  color: #ffffff;
 }
 
-/* Smooth focus rings */
 :focus-visible {
   outline: 2px solid var(--clr-primary);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
-/* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--clr-bg);
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--clr-primary-light);
-  border-radius: 3px;
+  background: #e5b7ca;
+  border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--clr-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
