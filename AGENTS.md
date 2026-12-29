@@ -1,69 +1,73 @@
-# Agents Guide - Mini Miss Salon
+# Agents Guide — Minnie Miss Spa & Salon
 
-Welcome to the **Mini Miss Salon** repository. This is a boutique frontend project for a premium child-friendly spa and salon in Kenya.
+Welcome to the **Minnie Miss Spa & Salon** repository (`J-Derek/thesalon`). This project is a boutique children's spa & hair salon web app in Kilimani, Nairobi (ages 2–12), featuring a plug-and-play Firebase backend pipeline with graceful local fallback.
 
-## 🛠 Tech Stack & Essential Commands
+## Tech Stack & Essential Commands
 
-- **Framework**: React 19 + Vite 8
-- **Routing**: React Router 7
-- **Styling**: Tailwind CSS 4 (using the `@tailwindcss/vite` plugin)
-- **Animations**: Framer Motion 12
-- **Icons**: Lucide React
+- **Frontend (`mini-miss-salon/`):** React 19, Vite 8, React Router 7, Tailwind CSS 4 (`@tailwindcss/vite`), Framer Motion 12, `lucide-react`, `react-hook-form` + `zod` v4, `react-helmet-async`, Firebase Modular Web SDK
+- **Testing:** Vitest + jsdom + React Testing Library (`mini-miss-salon/`), Node native test runner (`functions/`)
+- **Backend (`functions/` & root config):** Firebase Cloud Functions v2 (Node 22 ESM), Cloud Firestore, Firebase Auth, Firebase Storage, Local Emulator Suite
 
 ### Commands
-All commands should be run from the `mini-miss-salon/` directory.
 
-- `npm run dev`: Start local development server
-- `npm run build`: Build for production (output to `dist/`)
-- `npm run lint`: Run ESLint checks
-- `npm run preview`: Preview the production build locally
+Always run frontend commands from `mini-miss-salon/`:
 
-## 📂 Project Structure
+- `npm run dev` — Start Vite dev server
+- `npm run lint` — Run ESLint checks (includes Vitest globals override)
+- `npm test` — Run Vitest + React Testing Library suite once
+- `npm run build` — Production build to `mini-miss-salon/dist/`
+- `npm run preview` — Preview production build locally
+
+Run Cloud Functions checks from `functions/`:
+
+- `npm run lint` — Syntax-check all Cloud Functions modules
+- `npm test` — Run payment & notification adapter unit tests (`node --test`)
+
+Run seed/admin scripts from the **repo root**:
+
+- `node scripts/seed.mjs [--with-samples]` — Seed `salonConfig/main` and default services
+- `node scripts/set-admin.mjs <email>` — Grant `{ admin: true }` custom claim
+
+## Repository Layout
 
 ```text
-mini-miss-salon/
-├── src/
-│   ├── components/    # Reusable UI components (Navbar, Footer, etc.)
-│   ├── pages/         # Page components (Home, Services, etc.)
-│   ├── layouts/       # (Planned) Layout wrappers
-│   ├── assets/        # Static assets (images, svgs)
-│   ├── App.jsx        # Main application component & routing
-│   ├── main.jsx       # Entry point
-│   └── index.css      # Global styles & Tailwind 4 configuration
-├── public/            # Static assets served from root
-└── package.json       # Dependencies and scripts
+thesalon/
+├── AGENTS.md                 # This guide
+├── DESIGN.md                 # Warm Nairobi Boutique Editorial design tokens & QA checklist
+├── CONNECT_KEYS.md           # Step-by-step live Firebase / payment / notification setup
+├── OVERNIGHT_REPORT.md       # Summary of modernization, QA results, and handoff notes
+├── firebase.json             # Firestore, Storage, Functions v2, and Emulator config
+├── firestore.rules           # Production security rules (RBAC via admin claim, PII isolation)
+├── firestore.indexes.json    # Composite indexes
+├── storage.rules             # Auth-gated admin uploads (MIME + 5 MB cap)
+├── scripts/                  # Idempotent seed.mjs and set-admin.mjs helpers
+├── functions/                # Node 22 ESM Cloud Functions v2
+│   ├── src/payments/         # Paystack (default) & Stripe unified deposit adapter
+│   ├── src/notifications/    # Resend email & WhatsApp Cloud API + wa.me fallback
+│   └── test/                 # Adapter & HMAC signature tests
+└── mini-miss-salon/          # Vite frontend (Vercel Root Directory)
+    ├── vercel.json           # SPA route rewrite rule
+    ├── public/               # favicon.svg, og.png, robots.txt, sitemap.xml, llms.txt
+    └── src/
+        ├── assets/           # Optimized WebP hero, about, service, and 14 salon gallery photos
+        ├── config/           # env.js (Zod runtime mode), salonConfig.js (single source of truth)
+        ├── context/          # AuthContext & SalonDataContext
+        ├── data/             # gallerySeed.js
+        ├── layouts/          # RootLayout.jsx (persistent Navbar, WhatsApp float, Footer)
+        ├── lib/              # utils.js, bookingSchema.js, partnerInquirySchema.js
+        ├── services/         # Modular Firebase + localStorage fallback repositories
+        ├── components/       # Navbar, Footer, WhatsAppButton, SEO, GalleryLightbox, DevModeBanner
+        ├── pages/            # Home, Services, About, Book, Partners, Admin, NotFound
+        └── __tests__/        # Vitest + RTL unit and integration tests
 ```
 
-## 🎨 Architecture & Patterns
+## Architecture & Conventions
 
-### Routing & Transitions
-- The app uses `react-router-dom` for navigation.
-- **Animated Transitions**: `AnimatePresence` from Framer Motion is used in `App.jsx` to wrap `Routes`. Note the `location` and `key={location.pathname}` props passed to `Routes` to enable exit animations.
-
-### Styling (Tailwind CSS 4)
-- **Config**: Tailwind 4 configuration is handled via CSS variables and the `@theme` block in `src/index.css` instead of a traditional `tailwind.config.js`.
-- **Colors**: Defined in `:root` and mapped in `@theme`. Use semantic names like `bg-primary`, `text-gold`, `bg-bg`.
-- **Components**: Common button styles (`btn-primary`, `btn-outline`) are defined in `src/index.css`.
-- **Utility**: `clsx` and `tailwind-merge` are used for dynamic class handling (often found as a local `cn` helper function in components).
-
-### Animations (Framer Motion)
-- **Staggered Entrance**: Used on hero sections and lists (see `Home.jsx` `containerVariants`).
-- **Interactive States**: Use `whileTap={{ scale: 0.97 }}` for buttons and `whileHover={{ y: -4 }}` for cards.
-
-## 📏 Conventions
-
-- **Components**: Functional components with arrow function syntax preferred.
-- **Naming**: PascalCase for components and pages, camelCase for functions and variables.
-- **Icons**: Use `lucide-react` for all iconography.
-- **Images**: Use `loading="lazy"` and provide an `onError` fallback (using `placehold.co` or similar) for external images.
-
-## ⚠️ Gotchas & Non-Obvious Patterns
-
-- **Path Context**: The repository contains a parent folder and a nested `mini-miss-salon` folder. **Always ensure you are in the `mini-miss-salon` directory before running npm commands.**
-- **Tailwind 4 Imports**: Note that `@import "tailwindcss";` is used in `index.css`. This project uses the new Vite-native Tailwind 4 engine.
-- **WhatsApp Integration**: The `WhatsAppButton` component uses a hardcoded phone number and pre-filled message.
-- **Z-Index**: The Navbar has `z-50`, and the `WhatsAppButton` has `z-[9999]` to ensure it stays on top of all other elements including drawers/modals.
-- **Layouts**: While there is a `layouts/` directory, the current layout (Navbar + Main + Footer) is directly implemented in `App.jsx`. Future refactoring might move this to a `RootLayout`.
-
-## 🧪 Testing Approach
-Currently, there is no formal testing framework (Jest/Vitest) configured. Manual verification of responsiveness and animation fluidity is expected.
+- **Brand & Single Source of Truth:** Canonical brand is **Minnie Miss Spa & Salon**. Never hardcode phone numbers, emails, hours, or prices inside components — always read from `src/config/salonConfig.js` / `useSalonData()`.
+- **Keep `mini-miss-salon/` directory name:** Vercel's project root points here.
+- **Zero-Key Fallback:** `src/config/env.js` resolves `firebase`, `emulator`, or `local-fallback`. When keys are missing, all booking, partner inquiry, gallery, and admin flows work seamlessly against `localStorage` with zero crashes.
+- **Guest-First Booking:** Never force parents to create an account to book. Public `bookings` reads are denied in `firestore.rules`; guest status lookups go through the `lookupBookingByRef` Cloud Function.
+- **Tailwind 4 & Design Tokens:** Configured in `src/index.css` via `:root` and `@theme`. Follow `DESIGN.md` (`Plus Jakarta Sans` + `DM Sans`, WCAG AA `#C82E6B` primary and `#525266` muted text, reduced-motion support).
+- **ESLint React Refresh:** Keep contexts/hooks (`authContext.js`, `salonDataContext.js`) separate from component provider files. Do not call `setState` synchronously inside `useEffect`.
+- **No Secrets in Client:** All payment/email/WhatsApp secret keys stay strictly inside `functions/`. Client calls `httpsCallable` endpoints only.
+- **Date Parsing Safety:** Parse `YYYY-MM-DD` strings in local calendar time (`parseLocalDateYmd`) to avoid UTC off-by-one shifts.

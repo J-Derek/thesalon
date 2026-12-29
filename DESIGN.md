@@ -7,7 +7,7 @@ A concise visual system specification guiding the **Warm Nairobi Boutique Editor
 Minnie Miss is a gentle, joyful, child-centred spa and hair salon in Kilimani, Nairobi serving girls aged 2–12 — and a social enterprise creating vocational opportunities for young women. The interface must feel **warm, calm, trustworthy, and editorial**, never noisy or generic:
 
 - **No gimmicky asymmetry:** Replace alternating `48px 12px` card corners and pulsing blur blobs with disciplined radii (`rounded-2xl`, `rounded-3xl`, `rounded-t-[8rem]` strictly for the hero portrait arch).
-- **No font soup:** Two harmonious typefaces only — `Playfair Display` (editorial display headings & pull quotes) + `DM Sans` (UI controls, labels, body copy, and tabular KES pricing).
+- **No font soup:** Two harmonious typefaces only — `Plus Jakarta Sans` (editorial display headings & pull quotes) + `DM Sans` (UI controls, labels, body copy, and tabular KES pricing).
 - **No hotlinks or watermarked stock:** Every visible image is a crisp local `.webp` asset (real Kilimani salon interior photos in the gallery + warm cohesive bespoke service visuals).
 - **Frictionless parent trust:** Guests book without signing up. Pricing in `KES`, opening hours, age ranges, child-safe reassurance, and direct WhatsApp confirmation are always clear.
 
@@ -33,8 +33,8 @@ Minnie Miss is a gentle, joyful, child-centred spa and hair salon in Kilimani, N
 
 ## 3. Typography
 
-- **Display / Headings (`--font-heading`):** `"Playfair Display", Georgia, serif`
-  - Hero `<h1>`: `text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-[-0.02em]`
+- **Display / Headings (`--font-heading`):** `"Plus Jakarta Sans", system-ui, -apple-system, sans-serif` (lining numerals enabled globally)
+  - Hero `<h1>`: `text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-[-0.03em]`
   - Section `<h2>`: `text-3xl md:text-4xl font-bold leading-[1.15] tracking-[-0.015em]`
   - Card `<h3>`: `text-xl md:text-2xl font-bold leading-snug`
 - **Body / UI (`--font-body`):** `"DM Sans", system-ui, sans-serif`
