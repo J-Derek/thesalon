@@ -1,5 +1,3 @@
-import React from 'react';
-
 export const InstagramIcon = ({ className = "w-6 h-6", ...props }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"

@@ -1,117 +1,150 @@
 import { motion } from 'framer-motion';
-import { Shield, Heart, Star, Globe, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Shield, Heart, Star, Globe, Sparkles, ArrowRight } from 'lucide-react';
+import SEO from '../components/SEO';
+import { SERVICE_IMAGE_MAP } from '../config/salonConfig';
+
+const VALUES = [
+  {
+    name: 'Safety',
+    icon: Shield,
+    desc: 'Every tool, comb, and product is gentle, hygienic, and chosen for young hair and nails.',
+  },
+  {
+    name: 'Comfort',
+    icon: Heart,
+    desc: 'We move at your child’s pace so even nervous first-timers feel calm and respected.',
+  },
+  {
+    name: 'Joy',
+    icon: Sparkles,
+    desc: 'We want every visit to feel like a bright, celebratory moment she looks forward to.',
+  },
+  {
+    name: 'Inclusivity',
+    icon: Globe,
+    desc: 'Every curl, coil, texture, and family is warmly welcomed inside our Kilimani studio.',
+  },
+  {
+    name: 'Affordability',
+    icon: Star,
+    desc: 'Thoughtful, boutique care priced fairly for Nairobi families.',
+  },
+];
 
 const About = () => {
-  const values = [
-    { name: "Safety", icon: <Shield className="w-8 h-8" />, desc: "Every product and technique we use is child-safe and gentle." },
-    { name: "Comfort", icon: <Heart className="w-8 h-8" />, desc: "We move at your child’s pace, always ensuring a relaxed visit." },
-    { name: "Joy", icon: <Sparkles className="w-8 h-8" />, desc: "We want every visit to feel like a magical celebration." },
-    { name: "Inclusivity", icon: <Globe className="w-8 h-8" />, desc: "Every hair type, every child, every background is welcome here." },
-    { name: "Affordability", icon: <Star className="w-8 h-8" />, desc: "Luxury grooming should be accessible for every family." }
-  ];
-
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pt-20 bg-white"
+      transition={{ duration: 0.25 }}
+      className="bg-surface pt-24 md:pt-28"
     >
+      <SEO
+        title="Our Story & Values"
+        description="Learn how Minnie Miss Spa & Salon was built in Nairobi to give girls aged 2–12 a calm, joyful, child-friendly grooming experience."
+        path="/about"
+      />
+
       {/* Our Story */}
-      <section className="py-24 container mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-        <motion.div
-          whileInView={{ opacity: 1, x: 0 }}
-          initial={{ opacity: 0, x: -30 }}
-          viewport={{ once: true }}
-          className="relative"
-        >
-          <div className="relative z-10 aspect-square rounded-[3rem] overflow-hidden shadow-2xl">
-            <img 
-              src="https://images.pexels.com/photos/18069154/pexels-photo-18069154.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=600" 
-              alt="Minnie Miss Story - Happy girl with natural hair"
+      <section className="py-16 md:py-24 max-w-6xl mx-auto px-5 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div className="lg:col-span-6">
+          <div className="aspect-square rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(30,24,40,0.1)] border border-border bg-bg">
+            <img
+              src={SERVICE_IMAGE_MAP.about}
+              alt="Smiling Minnie Miss stylists welcoming a young girl into the Nairobi salon"
               className="w-full h-full object-cover"
-              loading="lazy"
-              onError={(e) => { e.target.src = 'https://placehold.co/600x400/FFF0F5/D63A7A?text=Minnie+Miss'; }}
             />
           </div>
-          {/* Decorative Gold Elements */}
-          <div className="absolute -top-6 -left-6 w-32 h-32 bg-gold/10 rounded-full blur-2xl -z-10" />
-          <div className="absolute -bottom-10 -right-10 text-gold/20 text-[10rem] font-serif leading-none -z-10">
-            “
-          </div>
-        </motion.div>
-
-        <motion.div
-          whileInView={{ opacity: 1, x: 0 }}
-          initial={{ opacity: 0, x: 30 }}
-          viewport={{ once: true }}
-          className="space-y-6 font-body text-muted text-lg leading-relaxed"
-        >
-          <h2 className="text-3xl font-heading font-bold text-text mb-4">Our Story</h2>
-          <blockquote className="text-2xl font-heading font-black italic text-primary leading-tight mb-8">
-            "Every little girl deserves a space where she feels seen, celebrated, and completely at ease."
-          </blockquote>
-          <p>
-            Minnie Miss Spa & Salon was born from a simple but powerful belief — that every little girl deserves a space where she feels seen, celebrated, and completely at ease. We looked around and saw a gap in Kenya: there were very few truly child-friendly spaces where kids could enjoy quality grooming in a safe, comfortable, and joyful environment.
-          </p>
-          <p>
-            So we built one. Minnie Miss is designed from the ground up with little ones in mind — from our cosy, cheerful interiors to our gentle, patient staff who are passionate about making every child’s visit a highlight of their week.
-          </p>
-        </motion.div>
-      </section>
-
-      {/* Our Mission */}
-      <section className="bg-primary py-24 text-white text-center relative overflow-hidden">
-        {/* Decorative Circle */}
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl" />
-        
-        <div className="container mx-auto px-6 relative z-10">
-          <h2 className="text-2xl font-body font-bold tracking-widest uppercase mb-8 text-primary-light">Our Mission</h2>
-          <blockquote className="text-3xl md:text-5xl font-heading font-black max-w-4xl mx-auto leading-tight italic">
-            "To create an affordable, luxurious, and child-friendly space where little girls can build confidence, feel beautiful, and experience the joy of being truly pampered."
-          </blockquote>
         </div>
-      </section>
 
-      {/* Our Values */}
-      <section className="py-24 bg-bg">
-        <div className="container mx-auto px-6">
-          <h2 className="text-4xl md:text-5xl font-heading font-black text-text text-center mb-16">Our Values</h2>
-          
-          <div className="flex overflow-x-auto lg:grid lg:grid-cols-5 gap-6 pb-8 snap-x no-scrollbar">
-            {values.map((value, index) => (
-              <motion.div
-                key={index}
-                whileInView={{ opacity: 1, scale: 1 }}
-                initial={{ opacity: 0, scale: 0.9 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -4 }}
-                className="min-w-[280px] lg:min-w-0 bg-white p-8 rounded-[2rem] shadow-sm snap-center border border-border transition-all duration-300"
-              >
-                <div className="w-16 h-16 bg-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6">
-                  {value.icon}
-                </div>
-                <h3 className="text-2xl font-heading font-bold text-text mb-3">{value.name}</h3>
-                <p className="font-body text-muted leading-relaxed">{value.desc}</p>
-              </motion.div>
-            ))}
+        <div className="lg:col-span-6 space-y-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+            About Minnie Miss
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-heading font-bold text-text leading-tight">
+            Our Story
+          </h1>
+          <blockquote className="text-xl sm:text-2xl font-heading italic text-primary leading-snug border-l-2 border-gold pl-5 py-1">
+            &ldquo;Every little girl deserves a space where she feels seen, celebrated, and completely at ease.&rdquo;
+          </blockquote>
+          <p className="text-base text-muted leading-relaxed">
+            Minnie Miss Spa &amp; Salon grew from a simple observation in Nairobi: there were very few
+            truly child-friendly salons where girls could enjoy thoughtful hair care and mini spa
+            treats without long adult queues, harsh products, or rushed styling.
+          </p>
+          <p className="text-base text-muted leading-relaxed">
+            So we built a brighter, gentler alternative. From kid-sized pink chairs and plush comfort
+            buddies to patient stylists who take their time, everything here is shaped around little
+            queens — while creating meaningful vocational pathways for young women.
+          </p>
+          <div className="pt-3 flex flex-wrap gap-3">
+            <Link to="/book" className="btn-primary">
+              Book Her Visit
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+            <Link to="/partners" className="btn-outline">
+              Our Impact Mission
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Why Appointment Only? */}
-      <section className="py-24 container mx-auto px-6 bg-bg/50 rounded-[3rem] my-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <h2 className="text-4xl md:text-5xl font-heading font-black text-text mb-6">Why Appointment Only?</h2>
-            <div className="w-20 h-2 bg-gold" />
-          </div>
-          <div className="font-body text-muted text-xl leading-relaxed">
-            <p>
-              We are an appointment-only salon because we believe your little one deserves our full, undivided attention from the moment she walks through our doors. No long waits, no rushing — just a relaxed, personal experience tailored just for her.
+      {/* Mission */}
+      <section className="bg-primary py-16 md:py-24 text-white">
+        <div className="max-w-4xl mx-auto px-5 sm:px-6 text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80 mb-5">
+            Our Mission
+          </p>
+          <blockquote className="text-2xl sm:text-4xl font-heading font-bold italic leading-snug">
+            &ldquo;To create an affordable, gentle, and joyful space where little girls build
+            confidence, celebrate their natural beauty, and love being cared for.&rdquo;
+          </blockquote>
+        </div>
+      </section>
+
+      {/* Values */}
+      <section className="py-16 md:py-24 bg-bg">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6">
+          <div className="text-center max-w-xl mx-auto mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold mb-3">
+              What Guides Us
             </p>
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-text">Our Values</h2>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+            {VALUES.map((value) => {
+              const Icon = value.icon;
+              return (
+                <div key={value.name} className="card-editorial p-6 flex flex-col">
+                  <div className="w-11 h-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-lg font-heading font-bold text-text mb-2">{value.name}</h3>
+                  <p className="text-sm text-muted leading-relaxed">{value.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Appointment Only */}
+      <section className="py-16 md:py-20 bg-surface">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 grid grid-cols-1 md:grid-cols-12 gap-8 items-center bg-bg-tint rounded-3xl p-8 sm:p-12 border border-border">
+          <div className="md:col-span-5">
+            <h2 className="text-3xl font-heading font-bold text-text mb-4">
+              Why Appointment Only?
+            </h2>
+            <div className="w-16 h-1 bg-gold rounded-full" />
+          </div>
+          <p className="md:col-span-7 text-base sm:text-lg text-muted leading-relaxed">
+            Your daughter deserves our calm, undivided attention from the moment she walks through
+            the door. Scheduling by appointment eliminates crowded waiting rooms and rushed
+            braiding — turning every visit into a peaceful, personal ritual.
+          </p>
         </div>
       </section>
     </motion.div>

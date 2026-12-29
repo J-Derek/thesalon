@@ -1,397 +1,407 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Shield, Heart, Diamond, Calendar, ArrowRight, Star, Crown, Sparkles, Hand, Gift } from 'lucide-react';
-import { cn } from '../lib/utils';
+import {
+  Shield,
+  Heart,
+  Sparkles,
+  Calendar,
+  ArrowRight,
+  Crown,
+  Hand,
+  Gift,
+  Clock,
+  MapPin,
+} from 'lucide-react';
+import SEO from '../components/SEO';
+import GalleryLightbox from '../components/GalleryLightbox';
+import { useSalonData } from '../context/salonDataContext';
+import { SERVICE_IMAGE_MAP, formatKes, resolveServiceImage } from '../config/salonConfig';
+import { DEFAULT_GALLERY_ITEMS } from '../data/gallerySeed';
+import { listGallery } from '../services/galleryRepository';
+import { runtimeEnv } from '../config/env';
 
-const NervousQueenGuide = () => {
-  const steps = [
-    {
-      icon: <Gift className="w-8 h-8" />,
-      title: 'A Warm Welcome',
-      desc: "From the moment she walks in, she's greeted with a smile, a pink drink, and a warm hug."
-    },
-    {
-      icon: <Crown className="w-8 h-8" />,
-      title: 'The Royal Throne',
-      desc: "She gets her own special princess chair — elevated, colourful, and made just for little ones."
-    },
-    {
-      icon: <Hand className="w-8 h-8" />,
-      title: 'Gentle Hands Only',
-      desc: "Our stylists move at her pace. Patient, soft, and always making sure she's comfortable."
-    },
-    {
-      icon: <Sparkles className="w-8 h-8" />,
-      title: 'The Big Reveal',
-      desc: "She sees herself in the mirror and lights up. That moment? That's why we do this."
-    }
-  ];
+const FIRST_VISIT_STEPS = [
+  {
+    icon: Gift,
+    step: '01',
+    title: 'A Warm Welcome',
+    desc: 'From the moment she steps inside, she is greeted by name with patience, warmth, and zero waiting.',
+  },
+  {
+    icon: Crown,
+    step: '02',
+    title: 'Her Little Throne',
+    desc: 'Kid-sized pink styling chairs, soft plush buddies, and bright mirrors designed just for girls aged 2–12.',
+  },
+  {
+    icon: Hand,
+    step: '03',
+    title: 'Gentle Hands Only',
+    desc: 'Our stylists move at her pace using tear-free, child-safe oils, low-heat tools, and soft parting.',
+  },
+  {
+    icon: Sparkles,
+    step: '04',
+    title: 'The Mirror Reveal',
+    desc: 'She finishes beaming with pride and a fresh style made to last through school days and celebrations.',
+  },
+];
 
-  return (
-    <section className="py-20 px-6">
-      <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <motion.span
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 400, damping: 10 }}
-            className="inline-block px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.25em] mb-6 shadow-lg shadow-gold/20"
-            style={{ background: 'var(--clr-gold)', color: 'white' }}
-          >
-            First Visit?
-          </motion.span>
-          <h2 className="text-4xl font-heading font-black flex items-center justify-center gap-3" style={{ color: 'var(--clr-text)' }}>
-            Here's the Magic <Sparkles className="text-gold" size={28} strokeWidth={1.5} />
-          </h2>
-          <p className="mt-3 text-base max-w-lg mx-auto font-body" style={{ color: 'var(--clr-muted)' }}>
-            We know visiting a new salon can feel big for a little one. Here's exactly what her Minnie Miss experience looks like.
-          </p>
-        </motion.div>
-
-        <div
-          className="p-4"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-            {steps.map((step, i) => (
-              <motion.div
-                key={step.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.12 }}
-                whileHover={{ y: -6, boxShadow: '0 24px 64px rgba(214,58,122,0.13)' }}
-                className="relative bg-white p-8 group transition-all duration-500"
-                style={{
-                  borderRadius: i % 2 === 0 ? '48px 12px 48px 12px' : '12px 48px 12px 48px',
-                  boxShadow: '0 12px 56px rgba(214, 58, 122, 0.07), 0 2px 8px rgba(0,0,0,0.03)'
-                }}
-              >
-                {/* Gold Accent Line */}
-                <div 
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-[40%]" 
-                  style={{ background: 'var(--clr-gold)', borderRadius: '0 2px 2px 0' }}
-                />
-
-                <div
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 text-primary"
-                  style={{ background: 'var(--clr-bg)' }}
-                >
-                  {step.icon}
-                </div>
-                <h4 className="font-bold text-lg mb-3" style={{ color: 'var(--clr-text)', fontFamily: 'Playfair Display, serif' }}>
-                  {step.title}
-                </h4>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--clr-muted)', fontFamily: 'DM Sans, sans-serif', fontWeight: 300 }}>
-                  {step.desc}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
+const WHY_POINTS = [
+  {
+    icon: Shield,
+    title: 'Safe child-friendly space',
+    desc: 'Dedicated kid-sized stations and gentle products chosen specifically for young scalps and nails.',
+  },
+  {
+    icon: Heart,
+    title: 'Patient, caring stylists',
+    desc: 'Experienced team trained to turn nervous first visits into calm, joyful rituals.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Transparent KES pricing',
+    desc: 'Clear menu rates starting from KSh 800 — pay comfortably at the salon or reserve online.',
+  },
+  {
+    icon: Calendar,
+    title: 'By appointment only',
+    desc: 'No crowded queues or rushing. Every booking reserves our full, undivided attention.',
+  },
+];
 
 const Home = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
+  const { config, services } = useSalonData();
+  const [gallery, setGallery] = useState(DEFAULT_GALLERY_ITEMS);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    listGallery().then((items) => {
+      if (active && items.length > 0) setGallery(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const featuredServices = services.filter((s) => s.featured).slice(0, 4);
+  const displayServices = featuredServices.length > 0 ? featuredServices : services.slice(0, 4);
+
+  const localBusinessSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BeautySalon',
+    name: config.brandName,
+    url: runtimeEnv.siteUrl,
+    image: `${runtimeEnv.siteUrl}/og.png`,
+    telephone: config.phoneHref,
+    email: config.email,
+    priceRange: 'KSh 800–2,000',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Argwings Kodhek Road, Near Yaya Centre, Kilimani',
+      addressLocality: 'Nairobi',
+      addressCountry: 'KE',
+    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        opens: '09:00',
+        closes: '18:00',
       },
-    },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: 'Saturday',
+        opens: '09:00',
+        closes: '17:00',
+      },
+    ],
   };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-    },
-  };
-
-  const features = [
-    {
-      title: "Safe child-friendly space",
-      icon: <Shield className="w-6 h-6" />,
-      desc: "Environment designed with your child's safety and comfort as the priority."
-    },
-    {
-      title: "Gentle, caring professionals",
-      icon: <Heart className="w-6 h-6" />,
-      desc: "Our stylists are patient experts who know exactly how to handle little ones."
-    },
-    {
-      title: "Affordable luxury",
-      icon: <Diamond className="w-6 h-6" />,
-      desc: "Premium salon experience at prices that make sense for every family."
-    },
-    {
-      title: "By appointment only",
-      icon: <Calendar className="w-6 h-6" />,
-      desc: "No waiting, no rushing. Just full, undivided attention for your queen."
-    }
-  ];
-
-  const heroImage = new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.06 AM.jpeg', import.meta.url).href;
-
-  const galleryImages = [
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.06 AM (1).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.06 AM.jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.07 AM (1).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.07 AM (2).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.07 AM.jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.08 AM (1).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.08 AM (2).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.08 AM (3).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.08 AM.jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.09 AM (1).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.09 AM (2).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.09 AM.jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.10 AM (1).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.10 AM (2).jpeg', import.meta.url).href,
-    new URL('../assets/gallery/WhatsApp Image 2026-05-16 at 8.31.10 AM.jpeg', import.meta.url).href,
-  ];
 
   return (
     <motion.div
-      initial="hidden"
-      animate="visible"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="overflow-hidden"
+      transition={{ duration: 0.25 }}
+      className="bg-bg"
     >
+      <SEO
+        title="Minnie Miss Spa & Salon — Where Little Queens Are Pampered"
+        description="Nairobi's warm, child-friendly hair salon and mini spa in Kilimani. Gentle braids, blowouts, manicures, and pedicures for girls aged 2–12. By appointment only."
+        path="/"
+        jsonLd={localBusinessSchema}
+      />
+
       {/* Hero Section */}
-      <section className="relative min-h-[100vh] flex items-center pt-20 bg-bg">
-        {/* Pink Radial Gradient Blob */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] -z-10" />
+      <section className="pt-28 pb-16 md:pt-36 md:pb-24 bg-bg">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6 order-2 lg:order-1">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold mb-5">
+              <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+              {config.neighborhood} · Girls Aged 2–12
+            </p>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold text-text leading-[1.08] tracking-[-0.02em] mb-6">
+              Where Little <span className="italic text-primary">Queens</span> Are Pampered
+            </h1>
+            <p className="text-base sm:text-lg text-muted leading-relaxed max-w-xl mb-8">
+              Welcome to {config.brandName} — a calm, joyful space designed exclusively for children.
+              From gentle beaded braids to rose-petal mini manicures, every appointment moves at her pace.
+            </p>
 
-        <div className="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          {/* Text Content */}
-          <motion.div variants={containerVariants} className="order-2 lg:order-1">
-            <motion.span variants={itemVariants} className="inline-block font-body text-sm font-bold tracking-[0.2em] text-muted uppercase mb-4">
-              <Star className="w-4 h-4 inline-block mr-2 text-gold align-text-bottom" />
-              Kenya's Most Magical Space for Little Girls
-            </motion.span>
-            <motion.h1 variants={itemVariants} className="text-5xl md:text-7xl font-heading font-black text-text leading-[1.1] mb-8">
-              Where Little <span className="text-primary italic">Queens</span> Are Pampered
-            </motion.h1>
-            <motion.p variants={itemVariants} className="text-lg md:text-xl font-body text-muted leading-relaxed mb-10 max-w-xl">
-              Welcome to Minnie Miss Spa & Salon, Kenya's most magical space designed just for little girls.
-              From gorgeous hairstyles to delightful mani-pedis, every visit is a treat your little one will never forget.
-            </motion.p>
-            <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center gap-4">
-              <Link to="/book" className="w-full sm:w-auto">
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  className="btn-primary w-full sm:w-auto shadow-lg shadow-primary/25"
-                >
-                  Book Now
-                </motion.button>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-8">
+              <Link to="/book" className="btn-primary text-center">
+                Book an Appointment
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
-              <Link to="/services" className="w-full sm:w-auto">
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  className="btn-outline w-full sm:w-auto bg-white"
-                >
-                  Our Services
-                </motion.button>
+              <Link to="/services" className="btn-outline text-center">
+                Explore Menu &amp; Prices
               </Link>
-            </motion.div>
-          </motion.div>
+            </div>
 
-          {/* Image Content - Fix 1: Arch of Royalty */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="order-1 lg:order-2 relative"
-          >
-            <div className="relative group">
-              <motion.div
-                animate={{ rotate: [0, 1, -1, 0] }}
-                transition={{ duration: 5, repeat: Infinity }}
-                className="absolute -inset-4 rounded-[3rem] blur-2xl"
-                style={{ background: 'var(--clr-gold)', opacity: 0.2 }}
-              />
-              <div className="relative aspect-[4/5] rounded-t-[10rem] rounded-b-[2rem] overflow-hidden border-8 border-white shadow-2xl">
+            <div className="pt-6 border-t border-border flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted font-medium">
+              <span>By appointment only</span>
+              <span>Child-safe products</span>
+              <span>Pay at salon available</span>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 order-1 lg:order-2 flex justify-center lg:justify-end">
+            <div className="w-full max-w-md lg:max-w-[460px]">
+              <div className="aspect-[3/4] rounded-t-[9rem] rounded-b-3xl overflow-hidden border-[6px] border-surface shadow-[0_20px_60px_rgba(30,24,40,0.12)] bg-bg-tint">
                 <img
-                  src={heroImage}
-                  alt="Little girl getting her hair styled at Minnie Miss Salon"
-                  className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-700"
-                  loading="lazy"
-                  onError={(e) => { e.target.src = 'https://placehold.co/520x640/FFF0F5/D63A7A?text=Minnie+Miss' }}
+                  src={SERVICE_IMAGE_MAP.hero}
+                  alt="Smiling young girl getting gentle beaded braids at Minnie Miss Spa & Salon"
+                  fetchPriority="high"
+                  width={864}
+                  height={1152}
+                  className="w-full h-full object-cover"
                 />
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* Why Minnie Miss Section */}
-      <section className="py-24 bg-white">
-        <div className="container mx-auto px-6">
-          <motion.div
-            whileInView={{ opacity: 1, y: 0 }}
-            initial={{ opacity: 0, y: 30 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-heading font-black text-text mb-4">Why Minnie Miss?</h2>
-            <div className="w-24 h-1 bg-gold mx-auto" />
-          </motion.div>
+      {/* Why Minnie Miss */}
+      <section className="py-16 md:py-24 bg-surface border-y border-border/70">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold mb-3">
+              Why Parents Trust Us
+            </p>
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-text">
+              Designed Around Little Ones
+            </h2>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {features.map((feature, index) => (
-              <motion.div
-                key={index}
-                whileInView={{ opacity: 1, y: 0 }}
-                initial={{ opacity: 0, y: 30 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -6, boxShadow: '0 24px 64px rgba(214,58,122,0.13)' }}
-                className="relative p-8 bg-white transition-all duration-500 group"
-                style={{
-                  borderRadius: index % 2 === 0 ? '48px 12px 48px 12px' : '12px 48px 12px 48px',
-                  boxShadow: '0 12px 56px rgba(214, 58, 122, 0.07), 0 2px 8px rgba(0,0,0,0.03)'
-                }}
-              >
-                {/* Gold Accent Line */}
-                <div 
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-[40%]" 
-                  style={{ background: 'var(--clr-gold)', borderRadius: '0 2px 2px 0' }}
-                />
-
-                <div className="w-14 h-14 bg-bg rounded-2xl flex items-center justify-center text-primary mb-6 transition-colors duration-300">
-                  {feature.icon}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {WHY_POINTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="p-6 rounded-3xl bg-bg border border-border/80 flex flex-col"
+                >
+                  <div className="w-11 h-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center mb-5">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-lg font-heading font-bold text-text mb-2">{item.title}</h3>
+                  <p className="text-sm text-muted leading-relaxed">{item.desc}</p>
                 </div>
-                <h3 className="text-xl font-bold text-text mb-3" style={{ fontFamily: 'Playfair Display, serif' }}>{feature.title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--clr-muted)', fontFamily: 'DM Sans, sans-serif', fontWeight: 300 }}>{feature.desc}</p>
-              </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Signature Services Preview */}
+      <section className="py-16 md:py-24 bg-bg-tint">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold mb-3">
+                Signature Menu
+              </p>
+              <h2 className="text-3xl md:text-4xl font-heading font-bold text-text mb-3">
+                Gentle Treatments, Clear Prices
+              </h2>
+              <p className="text-muted text-base leading-relaxed">
+                Tap any treatment to jump straight to booking with her preferred service pre-selected.
+              </p>
+            </div>
+            <Link to="/services" className="btn-outline shrink-0">
+              View All Services
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {displayServices.map((service) => (
+              <Link
+                key={service.id}
+                to={`/book?service=${encodeURIComponent(service.slug)}`}
+                className="group card-editorial overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(200,46,107,0.12)]"
+              >
+                <div className="aspect-[3/4] w-full overflow-hidden bg-bg">
+                  <img
+                    src={resolveServiceImage(service)}
+                    alt={`${service.name} at Minnie Miss Spa & Salon`}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div>
+                    <h3 className="text-lg font-heading font-bold text-text group-hover:text-primary transition-colors">
+                      {service.name}
+                    </h3>
+                    <p className="text-xs text-muted mt-1 inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                      {service.durationMins} mins · {service.ageRange}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t border-border/70">
+                    <span className="text-sm font-semibold text-primary tabular-nums">
+                      From {formatKes(service.priceKes)}
+                    </span>
+                    <span className="text-xs font-semibold text-text group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
+                      Book
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Fix 4: Nervous Queen Guide */}
-      <NervousQueenGuide />
-
-      {/* Services Preview Section */}
-      <section className="py-24 bg-bg relative overflow-hidden">
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
-            <motion.div
-              whileInView={{ opacity: 1, x: 0 }}
-              initial={{ opacity: 0, x: -30 }}
-              viewport={{ once: true }}
-              className="max-w-2xl"
-            >
-              <h2 className="text-4xl md:text-5xl font-heading font-black text-text mb-6">A Little Taste of What We Offer</h2>
-              <p className="font-body text-muted text-lg">Every service is crafted with love and patience to ensure your daughter feels like the royalty she is.</p>
-            </motion.div>
-            <Link to="/services">
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                className="btn-outline flex items-center gap-2 group"
-              >
-                View All Services <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </motion.button>
-            </Link>
+      {/* First Visit Guide */}
+      <section className="py-16 md:py-24 bg-bg">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6">
+          <div className="text-center max-w-xl mx-auto mb-14">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold mb-3">
+              First Visit?
+            </p>
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-text mb-3">
+              What Her Visit Feels Like
+            </h2>
+            <p className="text-muted text-base">
+              New salons can feel big for little ones. Here is how we make every step gentle and predictable.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { name: "Braids & Plaits", price: "KSh 1,500", img: "https://play-lh.googleusercontent.com/K95y-L88Rky6vm6UNkAKFCsPg27Nqe87AdM7aztxH46o-VHLNUxBVT-dAUktip8PFg=w526-h296-rw" },
-              { name: "Blowouts", price: "KSh 1,200", img: "https://i.ytimg.com/vi/o3ViSPJjcHg/sddefault.jpg" },
-              { name: "Mini Manicure", price: "KSh 800", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2P4NtzeU0iVwmXSNmFHEfB53I4FITAbaWtw&s" },
-              { name: "Mini Pedicure", price: "KSh 1,000", img: "https://thumbs.dreamstime.com/b/manicure-pedicure-blue-nails-tan-african-hands-feet-red-flower-spa-concept-manicure-pedicure-blue-nails-tan-african-182368764.jpg" }
-            ].map((service, index) => (
-              <motion.div
-                key={index}
-                whileInView={{ opacity: 1, scale: 1 }}
-                initial={{ opacity: 0, scale: 0.9 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -4 }}
-                className="group relative rounded-[2rem] overflow-hidden aspect-[4/5] shadow-lg transition-all duration-300"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {FIRST_VISIT_STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.step} className="card-editorial p-6 flex flex-col">
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="w-11 h-11 rounded-2xl bg-bg-tint text-primary flex items-center justify-center">
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <span className="text-xs font-semibold text-gold tracking-[0.2em] tabular-nums">
+                      {item.step}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-heading font-bold text-text mb-2">{item.title}</h3>
+                  <p className="text-sm text-muted leading-relaxed">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Real Salon Gallery */}
+      <section className="py-16 md:py-24 bg-surface border-t border-border/70">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6">
+          <div className="text-center max-w-xl mx-auto mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold mb-3">
+              Kilimani Studio
+            </p>
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-text mb-3">
+              Step Inside Minnie Miss
+            </h2>
+            <p className="text-muted text-sm sm:text-base">
+              Real photos from our kids&apos; salon on Argwings Kodhek Road. Tap any photo to inspect closely.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {gallery.slice(0, 12).map((item, index) => (
+              <button
+                key={item.id || index}
+                type="button"
+                onClick={() => setLightboxIndex(index)}
+                aria-label={`View larger photo: ${item.caption}`}
+                className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-bg border border-border/60 text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <img
-                  src={service.img}
-                  alt={service.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  src={item.url}
+                  alt={item.alt}
                   loading="lazy"
-                  onError={(e) => { e.target.src = 'https://placehold.co/600x400/FFF0F5/D63A7A?text=Minnie+Miss'; }}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-8">
-                  <h3 className="text-2xl font-heading font-bold text-white mb-2">{service.name}</h3>
-                  <p className="text-gold-light font-body font-bold">From {service.price}</p>
+                <div className="absolute inset-0 bg-ink-surface/0 group-hover:bg-ink-surface/40 transition-colors flex items-end p-3">
+                  <span className="text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity line-clamp-2">
+                    {item.caption}
+                  </span>
                 </div>
-              </motion.div>
+              </button>
             ))}
+          </div>
+
+          {gallery.length > 12 && (
+            <div className="text-center mt-8">
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(0)}
+                className="btn-outline"
+              >
+                Browse All {gallery.length} Salon Photos
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Closing CTA */}
+      <section className="py-16 md:py-24 bg-primary text-white">
+        <div className="max-w-3xl mx-auto px-5 sm:px-6 text-center">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-heading font-bold mb-5 leading-tight">
+            Ready to Treat Your Little Queen?
+          </h2>
+          <p className="text-white/90 text-base sm:text-lg mb-8 max-w-xl mx-auto leading-relaxed">
+            Reserve a calm, one-on-one slot in under a minute — no account needed, and instant WhatsApp confirmation.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              to="/book"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-8 py-3.5 rounded-full bg-surface text-primary font-body font-semibold text-base shadow-lg hover:bg-bg-tint transition-colors"
+            >
+              Book an Appointment
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/services"
+              className="inline-flex items-center justify-center min-h-[48px] px-7 py-3.5 rounded-full border-2 border-white/70 text-white font-body font-semibold text-base hover:bg-white/10 transition-colors"
+            >
+              View Menu
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Gallery Section */}
-      <section className="py-24 bg-white overflow-hidden">
-        <div className="container mx-auto px-6 mb-16 text-center">
-          <h2 className="text-4xl md:text-5xl font-heading font-black text-text mb-4">Step Inside Minnie Miss</h2>
-          <div className="w-24 h-1 bg-gold mx-auto" />
-        </div>
-
-        <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 px-6 max-w-7xl mx-auto space-y-6">
-          {galleryImages.map((src, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.05 }}
-              whileHover={{ scale: 1.03 }}
-              className="relative overflow-hidden rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500"
-            >
-              <img
-                src={src}
-                alt="Minnie Miss Salon interior — Nairobi"
-                className="w-full h-auto object-cover"
-                loading="lazy"
-              />
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Booking CTA Banner */}
-      <section className="bg-primary py-20">
-        <div className="container mx-auto px-6 text-center">
-          <motion.div
-            whileInView={{ opacity: 1, scale: 1 }}
-            initial={{ opacity: 0, scale: 0.9 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-4xl md:text-6xl font-heading font-black text-white mb-6">Ready to Treat Your Little Queen?</h2>
-            <p className="text-white/80 text-xl font-body mb-10 max-w-2xl mx-auto">
-              Book her appointment today and let the pampering begin!
-            </p>
-            <Link to="/book">
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                className="bg-white text-primary px-12 py-5 rounded-full text-xl font-bold shadow-2xl hover:bg-gold hover:text-white transition-all duration-300"
-              >
-                Book an Appointment
-              </motion.button>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
+      <GalleryLightbox
+        items={gallery}
+        activeIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onNavigate={setLightboxIndex}
+      />
     </motion.div>
   );
 };

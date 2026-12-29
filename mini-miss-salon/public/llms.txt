@@ -1,0 +1,26 @@
+# Minnie Miss Spa & Salon
+
+> Boutique children's hair salon and mini spa in Kilimani, Nairobi, Kenya (ages 2–12). Gentle styling, protective braids, blowouts, manicures, and pedicures by appointment only.
+
+## Location & Contact
+- Address: Argwings Kodhek Road, Near Yaya Centre, Kilimani, Nairobi, Kenya
+- Phone / WhatsApp: +254 726 875 953
+- Email: hello@minniemisssalon.co.ke
+- Hours: Mon–Fri 9:00 AM – 6:00 PM · Sat 9:00 AM – 5:00 PM · Sun Closed
+
+## Services (Starting KES Prices)
+- Braids & Plaits — KSh 1,500 (60 mins, Age 3+)
+- Blowouts & Straightening — KSh 1,200 (45 mins, Age 5+)
+- Haircuts & Trims — KSh 1,000 (30 mins, Age 2+)
+- Natural Hair Styling — KSh 1,500 (50 mins, Age 3+)
+- Updos & Special Occasion — KSh 2,000 (75 mins, Age 4+)
+- Mini Manicure — KSh 800 (30 mins, Age 4+)
+- Mini Pedicure — KSh 1,000 (30 mins, Age 4+)
+- Mani-Pedi Combo — KSh 1,500 (60 mins, Age 4+)
+
+## Key Pages
+- Home: https://thesalon-ten.vercel.app/
+- Services Menu: https://thesalon-ten.vercel.app/services
+- Book Appointment: https://thesalon-ten.vercel.app/book
+- About Us: https://thesalon-ten.vercel.app/about
+- Partners & Social Impact: https://thesalon-ten.vercel.app/partners
