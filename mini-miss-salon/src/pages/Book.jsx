@@ -380,7 +380,7 @@ const Book = () => {
                     Request Received
                   </p>
                   <h2 className="text-3xl font-heading font-bold text-text">
-                    We can&apos;t wait to welcome {confirmation.childName}!
+                    {`We can't wait to welcome ${String(confirmation.childName || '').trim()}!`}
                   </h2>
                   <p className="text-muted mt-2 text-sm sm:text-base">
                     Save your reference number to check status anytime.

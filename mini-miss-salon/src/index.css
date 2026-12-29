@@ -31,7 +31,7 @@
   --color-ink-surface: var(--clr-ink-surface);
   --color-whatsapp: var(--clr-whatsapp);
 
-  --font-heading: "Playfair Display", Georgia, serif;
+  --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
 }
 
@@ -47,11 +47,12 @@ body {
 }
 
 h1, h2, h3, h4 {
-  @apply font-heading;
+  @apply font-heading tracking-[-0.025em];
+  font-variant-numeric: lining-nums;
 }
 
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .btn-primary {

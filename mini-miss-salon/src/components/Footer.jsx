@@ -89,10 +89,12 @@ const Footer = () => {
                 href={config.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white transition-colors inline-flex items-center gap-1.5 flex-wrap"
+                className="hover:text-white transition-colors"
               >
-                <span>{config.neighborhood} · {config.landmark}</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+                <span>
+                  {config.neighborhood} · {config.landmark}
+                  <ExternalLink className="w-3.5 h-3.5 opacity-70 inline align-text-bottom ml-1.5" aria-hidden="true" />
+                </span>
               </a>
             </li>
             <li className="flex items-center gap-3">

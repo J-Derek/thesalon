@@ -467,7 +467,11 @@ const Admin = () => {
             {filteredBookings.length === 0 ? (
               <p className="text-sm text-muted py-10 text-center">No matching bookings found.</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div>
+                <p className="sm:hidden text-xs text-muted mb-2 font-medium">
+                  Swipe horizontally to view all columns &rarr;
+                </p>
+                <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm min-w-[700px]">
                   <thead className="border-b border-border text-xs uppercase tracking-wider text-muted">
                     <tr>
@@ -533,6 +537,7 @@ const Admin = () => {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             )}
           </div>

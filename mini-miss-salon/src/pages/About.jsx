@@ -66,7 +66,7 @@ const About = () => {
           <h1 className="text-4xl sm:text-5xl font-heading font-bold text-text leading-tight">
             Our Story
           </h1>
-          <blockquote className="text-xl sm:text-2xl font-heading italic text-primary leading-snug border-l-2 border-gold pl-5 py-1">
+          <blockquote className="text-xl sm:text-2xl font-heading font-semibold text-primary leading-snug border-l-2 border-gold pl-5 py-1">
             &ldquo;Every little girl deserves a space where she feels seen, celebrated, and completely at ease.&rdquo;
           </blockquote>
           <p className="text-base text-muted leading-relaxed">
@@ -97,7 +97,7 @@ const About = () => {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80 mb-5">
             Our Mission
           </p>
-          <blockquote className="text-2xl sm:text-4xl font-heading font-bold italic leading-snug">
+          <blockquote className="text-2xl sm:text-4xl font-heading font-bold leading-snug">
             &ldquo;To create an affordable, gentle, and joyful space where little girls build
             confidence, celebrate their natural beauty, and love being cared for.&rdquo;
           </blockquote>

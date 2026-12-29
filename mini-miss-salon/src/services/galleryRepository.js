@@ -26,12 +26,18 @@ export function validateImageFile(file) {
   }
 }
 
+const DEFAULT_URL_BY_ID = new Map(DEFAULT_GALLERY_ITEMS.map((item) => [item.id, item.url]));
+
 export async function listGallery() {
   const fb = getFirebaseServices();
   if (!fb) {
     const db = readLocalDb();
     const items = Array.isArray(db.gallery) && db.gallery.length > 0 ? db.gallery : DEFAULT_GALLERY_ITEMS;
-    return [...items].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    return items
+      .map((item) =>
+        DEFAULT_URL_BY_ID.has(item.id) ? { ...item, url: DEFAULT_URL_BY_ID.get(item.id) } : item,
+      )
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
   }
 
   try {

@@ -521,7 +521,7 @@ const Partners = () => {
       </section>
 
       <section className="py-16 bg-bg text-center px-5">
-        <p className="text-xl sm:text-2xl font-heading italic font-bold text-primary">
+        <p className="text-xl sm:text-2xl font-heading font-bold text-primary">
           &ldquo;Where little queens are pampered — and young women find their wings.&rdquo;
         </p>
       </section>

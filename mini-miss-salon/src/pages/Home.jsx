@@ -143,8 +143,8 @@ const Home = () => {
               <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
               {config.neighborhood} · Girls Aged 2–12
             </p>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold text-text leading-[1.08] tracking-[-0.02em] mb-6">
-              Where Little <span className="italic text-primary">Queens</span> Are Pampered
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-extrabold text-text leading-[1.08] tracking-[-0.03em] mb-6">
+              Where Little <span className="text-primary">Queens</span> Are Pampered
             </h1>
             <p className="text-base sm:text-lg text-muted leading-relaxed max-w-xl mb-8">
               Welcome to {config.brandName} — a calm, joyful space designed exclusively for children.
