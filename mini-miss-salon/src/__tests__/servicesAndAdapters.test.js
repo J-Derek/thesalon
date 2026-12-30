@@ -18,6 +18,11 @@ describe('env resolver, repositories, and payment fallback adapters', () => {
     expect(env.missingKeys.length).toBe(6);
   });
 
+  it('never runs demo or emulator mode in a public build', () => {
+    expect(resolveRuntimeEnv({ PROD: true }).mode).toBe('whatsapp-only');
+    expect(resolveRuntimeEnv({ PROD: true, VITE_USE_EMULATORS: 'true' }).mode).toBe('whatsapp-only');
+  });
+
   it('selects emulator mode when VITE_USE_EMULATORS=true', () => {
     const env = resolveRuntimeEnv({ VITE_USE_EMULATORS: 'true' });
     expect(env.mode).toBe('emulator');
@@ -43,7 +48,7 @@ describe('env resolver, repositories, and payment fallback adapters', () => {
       },
     );
 
-    expect(created.bookingRef).toMatch(/^MM-[A-Z0-9]{4}$/);
+    expect(created.bookingRef).toMatch(/^MM-[A-Z0-9]{6}$/);
     expect(created.status).toBe('pending');
     expect(created.phone).toBe('+254722334455');
 

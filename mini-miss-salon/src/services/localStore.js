@@ -1,7 +1,8 @@
 import { DEFAULT_SALON_CONFIG, DEFAULT_SERVICES } from '../config/salonConfig';
 import { DEFAULT_GALLERY_ITEMS } from '../data/gallerySeed';
+import { runtimeEnv } from '../config/env';
 
-const STORAGE_KEY = 'minnie_miss_local_db_v1';
+const STORAGE_KEY = 'minnie_miss_local_db_v2';
 const DEMO_USER_KEY = 'minnie_miss_demo_user_v1';
 
 let memoryFallback = null;
@@ -100,7 +101,13 @@ function getStorage() {
   return null;
 }
 
+/** Browser demo storage exists only in local development, never on the public site. */
+const demoAllowed = () => runtimeEnv.mode === 'local-fallback';
+
 export function readLocalDb() {
+  if (!demoAllowed()) {
+    return { ...createSeedState(), bookings: [], partnerInquiries: [] };
+  }
   const storage = getStorage();
   if (!storage) {
     if (!memoryFallback) memoryFallback = createSeedState();
@@ -127,6 +134,7 @@ export function readLocalDb() {
 }
 
 export function writeLocalDb(nextState) {
+  if (!demoAllowed()) return nextState;
   const storage = getStorage();
   if (!storage) {
     memoryFallback = nextState;
@@ -148,6 +156,7 @@ export function resetLocalDb() {
 }
 
 export function readDemoUser() {
+  if (!demoAllowed()) return null;
   const storage = getStorage();
   if (!storage) return null;
   try {

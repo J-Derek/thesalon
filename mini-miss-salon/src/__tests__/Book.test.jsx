@@ -57,7 +57,7 @@ describe('Book page integration', () => {
     await user.click(screen.getByRole('button', { name: /Request Appointment/i }));
 
     expect(await screen.findByText(/We can't wait to welcome Talia/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Confirm via WhatsApp/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Message us on WhatsApp/i })).toHaveAttribute(
       'href',
       expect.stringContaining('https://wa.me/254726875953'),
     );
@@ -73,5 +73,15 @@ describe('Book page integration', () => {
 
     expect(await screen.findByText(/Amara/i)).toBeInTheDocument();
     expect(screen.getByText(/confirmed/i)).toBeInTheDocument();
+  });
+
+  it('shows "Price on request" for services without a confirmed price', async () => {
+    renderBook('/book?service=haircuts-and-trims');
+    expect(await screen.findByText(/^Price on request$/i)).toBeInTheDocument();
+  });
+
+  it('hides the deposit choice until deposits are switched on', () => {
+    renderBook('/book');
+    expect(screen.queryByText(/Deposit/)).not.toBeInTheDocument();
   });
 });

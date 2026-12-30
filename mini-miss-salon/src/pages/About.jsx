@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Shield, Heart, Star, Globe, Sparkles, ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
-import { SERVICE_IMAGE_MAP } from '../config/salonConfig';
+import salonAbout from '../assets/salon-about.webp';
 
 const VALUES = [
   {
@@ -52,8 +52,10 @@ const About = () => {
         <div className="lg:col-span-6">
           <div className="aspect-square rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(30,24,40,0.1)] border border-border bg-bg">
             <img
-              src={SERVICE_IMAGE_MAP.about}
-              alt="Smiling Minnie Miss stylists welcoming a young girl into the Nairobi salon"
+              src={salonAbout}
+              width={1000}
+              height={1000}
+              alt="Inside Minnie Miss: pink polka-dot walls, cat-face chairs and the nail table"
               className="w-full h-full object-cover"
             />
           </div>
@@ -77,7 +79,7 @@ const About = () => {
           <p className="text-base text-muted leading-relaxed">
             So we built a brighter, gentler alternative. From kid-sized pink chairs and plush comfort
             buddies to patient stylists who take their time, everything here is shaped around little
-            queens — while creating meaningful vocational pathways for young women.
+            queens, while giving young women training and steady work.
           </p>
           <div className="pt-3 flex flex-wrap gap-3">
             <Link to="/book" className="btn-primary">
@@ -92,7 +94,7 @@ const About = () => {
       </section>
 
       {/* Mission */}
-      <section className="bg-primary py-16 md:py-24 text-white">
+      <section className="bg-polka py-16 md:py-24 text-white">
         <div className="max-w-4xl mx-auto px-5 sm:px-6 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80 mb-5">
             Our Mission

@@ -1,14 +1,4 @@
-import {
-  collection,
-  addDoc,
-  getDocs,
-  updateDoc,
-  doc,
-  query,
-  orderBy,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { getFirebaseServices } from './firebase';
+import { getFirebase, getRuntimeMode } from './firebase';
 import { readLocalDb, writeLocalDb } from './localStore';
 
 export async function createPartnerInquiry(payload) {
@@ -23,8 +13,11 @@ export async function createPartnerInquiry(payload) {
     source: 'web',
   };
 
-  const fb = getFirebaseServices();
+  const fb = await getFirebase();
   if (!fb) {
+    if (getRuntimeMode() !== 'local-fallback') {
+      throw new Error('Online inquiries are not connected. Please email or call us.');
+    }
     const db = readLocalDb();
     const created = {
       id: `inquiry-${Date.now()}`,
@@ -37,6 +30,7 @@ export async function createPartnerInquiry(payload) {
     });
     return created;
   }
+  const { collection, addDoc, serverTimestamp } = fb.firestore;
 
   const ref = await addDoc(collection(fb.db, 'partnerInquiries'), {
     ...record,
@@ -46,13 +40,14 @@ export async function createPartnerInquiry(payload) {
 }
 
 export async function listPartnerInquiries() {
-  const fb = getFirebaseServices();
+  const fb = await getFirebase();
   if (!fb) {
     const db = readLocalDb();
     return [...db.partnerInquiries].sort((a, b) =>
       String(b.createdAt).localeCompare(String(a.createdAt)),
     );
   }
+  const { collection, getDocs, query, orderBy } = fb.firestore;
 
   const q = query(collection(fb.db, 'partnerInquiries'), orderBy('createdAt', 'desc'));
   const snap = await getDocs(q);
@@ -67,7 +62,7 @@ export async function updatePartnerInquiryStatus(id, status) {
   const allowed = ['new', 'contacted', 'active', 'archived'];
   if (!allowed.includes(status)) throw new Error('Invalid inquiry status.');
 
-  const fb = getFirebaseServices();
+  const fb = await getFirebase();
   if (!fb) {
     const db = readLocalDb();
     const next = db.partnerInquiries.map((item) =>
@@ -76,6 +71,7 @@ export async function updatePartnerInquiryStatus(id, status) {
     writeLocalDb({ ...db, partnerInquiries: next });
     return next.find((item) => item.id === id);
   }
+  const { doc, updateDoc, serverTimestamp } = fb.firestore;
 
   await updateDoc(doc(fb.db, 'partnerInquiries', id), {
     status,

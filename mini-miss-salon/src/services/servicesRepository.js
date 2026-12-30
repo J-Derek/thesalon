@@ -1,15 +1,5 @@
-import {
-  collection,
-  doc,
-  getDocs,
-  setDoc,
-  deleteDoc,
-  query,
-  orderBy,
-  serverTimestamp,
-} from 'firebase/firestore';
 import { DEFAULT_SERVICES } from '../config/salonConfig';
-import { getFirebaseServices } from './firebase';
+import { getFirebase } from './firebase';
 import { readLocalDb, writeLocalDb } from './localStore';
 
 function sortServices(items) {
@@ -17,12 +7,13 @@ function sortServices(items) {
 }
 
 export async function listServices({ includeInactive = false } = {}) {
-  const fb = getFirebaseServices();
+  const fb = await getFirebase();
   if (!fb) {
     const db = readLocalDb();
     const rows = Array.isArray(db.services) && db.services.length > 0 ? db.services : DEFAULT_SERVICES;
     return sortServices(includeInactive ? rows : rows.filter((s) => s.active !== false));
   }
+  const { collection, getDocs, query, orderBy } = fb.firestore;
 
   try {
     const q = query(collection(fb.db, 'services'), orderBy('sortOrder', 'asc'));
@@ -56,7 +47,8 @@ export async function saveService(serviceInput) {
       ? serviceInput.category
       : 'hair',
     description: String(serviceInput.description || '').trim(),
-    priceKes: Math.max(0, Math.round(Number(serviceInput.priceKes) || 0)),
+    // Blank or zero means "price on request".
+    priceKes: Math.max(0, Math.round(Number(serviceInput.priceKes) || 0)) || null,
     durationMins: Math.min(300, Math.max(10, Math.round(Number(serviceInput.durationMins) || 30))),
     ageRange: String(serviceInput.ageRange || 'Age 2+').trim(),
     badge: String(serviceInput.badge || '').trim(),
@@ -67,7 +59,7 @@ export async function saveService(serviceInput) {
     sortOrder: Math.max(0, Math.round(Number(serviceInput.sortOrder) || 1)),
   };
 
-  const fb = getFirebaseServices();
+  const fb = await getFirebase();
   if (!fb) {
     const db = readLocalDb();
     const nowIso = new Date().toISOString();
@@ -84,6 +76,7 @@ export async function saveService(serviceInput) {
     writeLocalDb({ ...db, services: nextServices });
     return record;
   }
+  const { doc, setDoc, serverTimestamp } = fb.firestore;
 
   const ref = doc(fb.db, 'services', id);
   await setDoc(
@@ -99,7 +92,7 @@ export async function saveService(serviceInput) {
 }
 
 export async function deleteService(id) {
-  const fb = getFirebaseServices();
+  const fb = await getFirebase();
   if (!fb) {
     const db = readLocalDb();
     writeLocalDb({
@@ -108,5 +101,6 @@ export async function deleteService(id) {
     });
     return;
   }
+  const { doc, deleteDoc } = fb.firestore;
   await deleteDoc(doc(fb.db, 'services', id));
 }

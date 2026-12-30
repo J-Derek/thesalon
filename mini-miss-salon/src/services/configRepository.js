@@ -1,14 +1,14 @@
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { DEFAULT_SALON_CONFIG } from '../config/salonConfig';
-import { getFirebaseServices } from './firebase';
+import { getFirebase } from './firebase';
 import { readLocalDb, writeLocalDb } from './localStore';
 
 export async function getSalonConfig() {
-  const fb = getFirebaseServices();
+  const fb = await getFirebase();
   if (!fb) {
     const db = readLocalDb();
     return { ...DEFAULT_SALON_CONFIG, ...db.salonConfig };
   }
+  const { doc, getDoc } = fb.firestore;
 
   try {
     const snap = await getDoc(doc(fb.db, 'salonConfig', 'main'));
@@ -27,7 +27,7 @@ export async function getSalonConfig() {
 }
 
 export async function updateSalonConfig(patch) {
-  const fb = getFirebaseServices();
+  const fb = await getFirebase();
   if (!fb) {
     const db = readLocalDb();
     const updated = {
@@ -43,6 +43,7 @@ export async function updateSalonConfig(patch) {
     writeLocalDb({ ...db, salonConfig: updated });
     return updated;
   }
+  const { doc, setDoc, serverTimestamp } = fb.firestore;
 
   const ref = doc(fb.db, 'salonConfig', 'main');
   await setDoc(

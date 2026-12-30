@@ -1,30 +1,15 @@
-import { httpsCallable } from 'firebase/functions';
-import { getFirebaseServices } from './firebase';
-import { runtimeEnv } from '../config/env';
+import { getFirebase } from './firebase';
 
 /**
- * Initiates an optional online booking deposit checkout via Cloud Functions v2.
- * Never touches payment secret keys client-side and falls back cleanly when unconfigured.
+ * Start an optional deposit checkout. The server decides the amount and holds the secret key.
  */
 export async function requestDepositCheckout(bookingId) {
-  const fb = getFirebaseServices();
-  if (!fb) {
-    return {
-      configured: false,
-      provider: runtimeEnv.paymentProvider,
-      reason: 'Online deposits activate once Firebase & payment keys are connected — Pay at Salon is enabled.',
-    };
-  }
-
+  const unavailable = (reason) => ({ configured: false, reason });
   try {
-    const fn = httpsCallable(fb.functions, 'createDepositCheckout');
-    const res = await fn({ bookingId });
-    return res.data;
+    const fb = await getFirebase();
+    if (!fb) return unavailable('Online deposits are not available yet. You can pay at the salon.');
+    return await fb.call('createDepositCheckout', { bookingId });
   } catch (error) {
-    return {
-      configured: false,
-      provider: runtimeEnv.paymentProvider,
-      reason: error?.message || 'Online deposit checkout is temporarily unavailable — Pay at Salon is enabled.',
-    };
+    return unavailable(error?.message || 'Online deposits are unavailable. You can pay at the salon.');
   }
 }

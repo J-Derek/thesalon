@@ -1,87 +1,65 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
+
+const required = z.string().check(z.trim(), z.minLength(1));
 
 const FirebaseEnvSchema = z.object({
-  apiKey: z.string().min(1),
-  authDomain: z.string().min(1),
-  projectId: z.string().min(1),
-  storageBucket: z.string().min(1),
-  messagingSenderId: z.string().min(1),
-  appId: z.string().min(1),
+  VITE_FIREBASE_API_KEY: required,
+  VITE_FIREBASE_AUTH_DOMAIN: required,
+  VITE_FIREBASE_PROJECT_ID: required,
+  VITE_FIREBASE_STORAGE_BUCKET: required,
+  VITE_FIREBASE_MESSAGING_SENDER_ID: required,
+  VITE_FIREBASE_APP_ID: required,
 });
 
-const REQUIRED_KEYS = [
-  'VITE_FIREBASE_API_KEY',
-  'VITE_FIREBASE_AUTH_DOMAIN',
-  'VITE_FIREBASE_PROJECT_ID',
-  'VITE_FIREBASE_STORAGE_BUCKET',
-  'VITE_FIREBASE_MESSAGING_SENDER_ID',
-  'VITE_FIREBASE_APP_ID',
-];
+const EMULATOR_DEFAULTS = {
+  VITE_FIREBASE_API_KEY: 'demo-api-key',
+  VITE_FIREBASE_AUTH_DOMAIN: 'demo-minnie-miss.firebaseapp.com',
+  VITE_FIREBASE_PROJECT_ID: 'demo-minnie-miss',
+  VITE_FIREBASE_STORAGE_BUCKET: 'demo-minnie-miss.appspot.com',
+  VITE_FIREBASE_MESSAGING_SENDER_ID: '000000000000',
+  VITE_FIREBASE_APP_ID: '1:000000000000:web:minniemissdemo',
+};
 
+const toFirebaseConfig = (env) => ({
+  apiKey: env.VITE_FIREBASE_API_KEY,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: env.VITE_FIREBASE_APP_ID,
+});
+
+/**
+ * Runtime modes:
+ * - firebase:       all keys present; bookings are saved online.
+ * - emulator:       development only, against the local Firebase emulators.
+ * - local-fallback: development only; demo data in this browser's localStorage.
+ * - whatsapp-only:  a public build without keys. Nothing is stored and no demo login exists;
+ *                   booking and partner forms hand over to WhatsApp.
+ */
 export function resolveRuntimeEnv(rawEnv = import.meta.env) {
-  const siteUrl = String(rawEnv.VITE_SITE_URL || 'https://thesalon-ten.vercel.app')
-    .trim()
-    .replace(/\/$/, '');
-
-  const paymentProvider =
-    String(rawEnv.VITE_PAYMENT_PROVIDER || 'paystack').trim().toLowerCase() === 'stripe'
-      ? 'stripe'
-      : 'paystack';
-
-  const useEmulators = String(rawEnv.VITE_USE_EMULATORS || '').trim().toLowerCase() === 'true';
-  const emulatorHost = String(rawEnv.VITE_FIREBASE_EMULATOR_HOST || '127.0.0.1').trim();
-
-  if (useEmulators) {
-    return {
-      mode: 'emulator',
-      siteUrl,
-      paymentProvider,
-      useEmulators: true,
-      emulatorHost,
-      missingKeys: [],
-      firebaseConfig: {
-        apiKey: rawEnv.VITE_FIREBASE_API_KEY || 'demo-api-key',
-        authDomain: rawEnv.VITE_FIREBASE_AUTH_DOMAIN || 'demo-minnie-miss.firebaseapp.com',
-        projectId: rawEnv.VITE_FIREBASE_PROJECT_ID || 'demo-minnie-miss',
-        storageBucket: rawEnv.VITE_FIREBASE_STORAGE_BUCKET || 'demo-minnie-miss.appspot.com',
-        messagingSenderId: rawEnv.VITE_FIREBASE_MESSAGING_SENDER_ID || '000000000000',
-        appId: rawEnv.VITE_FIREBASE_APP_ID || '1:000000000000:web:minniemissdemo',
-      },
-    };
-  }
-
-  const candidate = {
-    apiKey: String(rawEnv.VITE_FIREBASE_API_KEY || '').trim(),
-    authDomain: String(rawEnv.VITE_FIREBASE_AUTH_DOMAIN || '').trim(),
-    projectId: String(rawEnv.VITE_FIREBASE_PROJECT_ID || '').trim(),
-    storageBucket: String(rawEnv.VITE_FIREBASE_STORAGE_BUCKET || '').trim(),
-    messagingSenderId: String(rawEnv.VITE_FIREBASE_MESSAGING_SENDER_ID || '').trim(),
-    appId: String(rawEnv.VITE_FIREBASE_APP_ID || '').trim(),
+  const base = {
+    siteUrl: String(rawEnv.VITE_SITE_URL || 'https://thesalon-ten.vercel.app')
+      .trim()
+      .replace(/\/$/, ''),
+    emulatorHost: String(rawEnv.VITE_FIREBASE_EMULATOR_HOST || '127.0.0.1').trim(),
+    appCheckSiteKey: String(rawEnv.VITE_APP_CHECK_SITE_KEY || '').trim(),
+    missingKeys: [],
+    firebaseConfig: null,
   };
 
-  const missingKeys = REQUIRED_KEYS.filter((key) => !String(rawEnv[key] || '').trim());
-  const parsed = FirebaseEnvSchema.safeParse(candidate);
-
-  if (parsed.success) {
-    return {
-      mode: 'firebase',
-      siteUrl,
-      paymentProvider,
-      useEmulators: false,
-      emulatorHost,
-      missingKeys: [],
-      firebaseConfig: parsed.data,
-    };
+  if (!rawEnv.PROD && String(rawEnv.VITE_USE_EMULATORS).trim().toLowerCase() === 'true') {
+    return { ...base, mode: 'emulator', firebaseConfig: toFirebaseConfig(EMULATOR_DEFAULTS) };
   }
 
+  const parsed = FirebaseEnvSchema.safeParse(rawEnv);
+  if (parsed.success) {
+    return { ...base, mode: 'firebase', firebaseConfig: toFirebaseConfig(parsed.data) };
+  }
   return {
-    mode: 'local-fallback',
-    siteUrl,
-    paymentProvider,
-    useEmulators: false,
-    emulatorHost,
-    missingKeys,
-    firebaseConfig: null,
+    ...base,
+    mode: rawEnv.PROD ? 'whatsapp-only' : 'local-fallback',
+    missingKeys: parsed.error.issues.map((issue) => String(issue.path[0])),
   };
 }
 

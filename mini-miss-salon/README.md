@@ -10,7 +10,12 @@ npm install
 npm run dev
 ```
 
-When Firebase environment variables are blank, the app automatically runs in **local-fallback mode** — guest bookings, booking lookup (`MM-4821` / `5678`), partner inquiries, and `/admin` demo management persist in browser `localStorage`, with instant pre-filled WhatsApp confirmation links.
+Without Firebase variables:
+
+- **Local development** uses demo data in this browser, including a demo staff login and sample booking `MM-4821` / `5678`.
+- **A production build** stores nothing and has no demo login. Booking and partner forms open WhatsApp with the details filled in.
+
+With them, bookings are saved through Cloud Functions.
 
 ## Scripts
 
@@ -24,10 +29,10 @@ When Firebase environment variables are blank, the app automatically runs in **l
 
 ## Key Routes
 
-- `/` — Editorial homepage, signature services preview, first-visit guide, real salon photo gallery & lightbox
+- `/` — Homepage with real salon photos, services preview, first-visit guide and gallery
 - `/services` — Filterable hair & mani-pedi menu with KES prices and `/book?service=...` deep links
 - `/about` — Brand story, mission, values, and appointment-only philosophy
-- `/book` — Guest booking form (`react-hook-form` + `zod`), Sunday/past-date blocking, WhatsApp confirmation, guest booking lookup, and optional Parent Portal
+- `/book` — Guest booking with live availability, plus booking lookup and an optional Parent Portal once Firebase is connected
 - `/partners` — Social enterprise mission, interactive partnership tracks, and validated inquiry form
 - `/admin` — Role-gated Staff Portal (Bookings queue, Services & pricing editor, Gallery uploader, Partner inquiries)
 - `*` — Branded 404 page

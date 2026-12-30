@@ -17,7 +17,7 @@ import {
 import SEO from '../components/SEO';
 import { useAuth } from '../context/authContext';
 import { useSalonData } from '../context/salonDataContext';
-import { buildWhatsAppUrl, formatKes } from '../config/salonConfig';
+import { buildWhatsAppUrl, formatServicePrice } from '../config/salonConfig';
 import { listBookings, updateBookingStatus } from '../services/bookingsRepository';
 import { saveService, deleteService, listServices } from '../services/servicesRepository';
 import { listGallery, uploadGalleryImage, deleteGalleryItem } from '../services/galleryRepository';
@@ -293,10 +293,16 @@ const Admin = () => {
             </div>
           )}
 
-          {envMode !== 'firebase' && (
+          {envMode === 'whatsapp-only' && (
+            <p className="p-4 rounded-2xl bg-bg-tint border border-border text-sm text-muted text-center">
+              Staff sign-in is not connected yet. Follow CONNECT_KEYS.md to switch it on.
+            </p>
+          )}
+
+          {envMode === 'local-fallback' && (
             <div className="p-4 rounded-2xl bg-bg-tint border border-border space-y-3 text-center">
               <p className="text-xs text-muted leading-relaxed">
-                Running in <strong>{envMode}</strong> mode (Firebase live keys not connected yet).
+                Local development with demo data. This never appears on the public site.
               </p>
               <button
                 type="button"
@@ -308,6 +314,7 @@ const Admin = () => {
             </div>
           )}
 
+          {envMode !== 'whatsapp-only' && (
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
               <label htmlFor="adminEmail" className="block text-xs font-semibold uppercase tracking-wider text-text mb-1.5">
@@ -352,6 +359,7 @@ const Admin = () => {
               </button>
             )}
           </form>
+          )}
         </div>
       </motion.div>
     );
@@ -498,7 +506,7 @@ const Admin = () => {
                         <td className="py-4 pr-4">
                           <span className="text-text font-medium block">{b.serviceName}</span>
                           <span className="text-xs text-muted tabular-nums">
-                            {formatKes(b.priceKes)} · {b.paymentStatus}
+                            {formatServicePrice(b)} · {b.paymentStatus.replaceAll('_', ' ')}
                           </span>
                         </td>
                         <td className="py-4 pr-4 tabular-nums text-xs text-text">
@@ -581,15 +589,20 @@ const Admin = () => {
                 </div>
                 <div>
                   <label htmlFor="svcPrice" className="block text-xs font-semibold uppercase tracking-wider text-text mb-1">
-                    Price (KES)
+                    Price in KSh (blank = on request)
                   </label>
                   <input
                     id="svcPrice"
                     type="number"
                     min="0"
                     className="field-input !py-2.5 !text-sm tabular-nums"
-                    value={editingService.priceKes}
-                    onChange={(e) => setEditingService((s) => ({ ...s, priceKes: Number(e.target.value) }))}
+                    value={editingService.priceKes ?? ''}
+                    onChange={(e) =>
+                      setEditingService((s) => ({
+                        ...s,
+                        priceKes: e.target.value === '' ? null : Number(e.target.value),
+                      }))
+                    }
                   />
                 </div>
               </div>
@@ -702,7 +715,7 @@ const Admin = () => {
                       )}
                     </div>
                     <p className="text-xs text-muted tabular-nums mt-0.5">
-                      {formatKes(svc.priceKes)} · {svc.durationMins} mins · {svc.ageRange}
+                      {formatServicePrice(svc)} · {svc.durationMins} mins · {svc.ageRange}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -789,14 +802,14 @@ const Admin = () => {
                   </div>
                   <div className="p-3.5 flex items-start justify-between gap-2">
                     <p className="text-xs text-text line-clamp-2">{item.caption}</p>
-                    <button
+                    {!item.builtIn && <button
                       type="button"
                       onClick={() => handleGalleryDelete(item)}
                       aria-label={`Remove ${item.caption}`}
                       className="text-rose-700 hover:bg-rose-50 p-1.5 rounded-full shrink-0 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    </button>}
                   </div>
                 </div>
               ))}

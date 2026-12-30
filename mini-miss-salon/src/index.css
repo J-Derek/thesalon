@@ -7,7 +7,7 @@
   --clr-primary: #c82e6b;
   --clr-primary-dark: #a82358;
   --clr-primary-soft: #f6dce7;
-  --clr-gold: #9a7422;
+  --clr-gold: #856318;
   --clr-gold-light: #e8d5a3;
   --clr-text: #1e1828;
   --clr-muted: #525266;
@@ -73,6 +73,16 @@ h1, h2, h3, h4 {
 
 .field-input {
   @apply w-full min-h-[46px] px-4 py-3 bg-bg rounded-2xl border border-border text-text placeholder:text-muted/65 font-body text-sm sm:text-base transition-colors focus:outline-none focus:border-primary focus:bg-surface;
+}
+
+/* The salon's own polka-dot wallpaper. Dots stay faint so white text keeps AA contrast. */
+.bg-polka {
+  background-color: var(--clr-primary);
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.13) 5px, transparent 5.5px),
+    radial-gradient(circle, rgb(255 255 255 / 0.13) 3px, transparent 3.5px);
+  background-size: 56px 56px;
+  background-position: 0 0, 28px 28px;
 }
 
 .nav-blur {

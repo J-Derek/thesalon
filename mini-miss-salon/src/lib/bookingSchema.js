@@ -19,25 +19,36 @@ export function parseLocalDateYmd(dateStr) {
   return parsed;
 }
 
-export function getTodayLocalYmd() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+function toYmd(date) {
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${m}-${d}`;
 }
 
-export function getNextAvailableDateYmd() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + 1);
-  if (d.getDay() === 0) {
-    d.setDate(d.getDate() + 1);
-  }
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+export function addDaysYmd(ymd, days) {
+  const date = parseLocalDateYmd(ymd);
+  date.setDate(date.getDate() + days);
+  return toYmd(date);
+}
+
+const toMinutes = (hhmm) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
+
+/** The salon's current date and time, wherever the visitor's phone thinks it is. */
+export function nairobiNow(now = new Date()) {
+  const shifted = new Date(now.getTime() + 3 * 3_600_000).toISOString();
+  return { date: shifted.slice(0, 10), minutes: toMinutes(shifted.slice(11, 16)) };
+}
+
+export function getTodayYmd(now) {
+  return nairobiNow(now).date;
+}
+
+export function getNextAvailableDateYmd(now) {
+  const next = addDaysYmd(getTodayYmd(now), 1);
+  return parseLocalDateYmd(next).getDay() === 0 ? addDaysYmd(next, 1) : next;
 }
 
 /**
@@ -51,15 +62,29 @@ export function normalizeKenyanPhone(raw) {
   return null;
 }
 
-export function getTimeSlotsForDate(dateStr, config = DEFAULT_SALON_CONFIG) {
+/**
+ * Start times that fit opening hours. Mirrors functions/src/bookings/schedule.js, which has
+ * the final say and also knows which times are already taken.
+ */
+export function getTimeSlotsForDate(
+  dateStr,
+  { booking = DEFAULT_SALON_CONFIG.booking, durationMins = 30, now } = {},
+) {
   const parsed = parseLocalDateYmd(dateStr);
-  if (!parsed) return config.booking.weekdaySlots;
-  if (parsed.getDay() === 0) return [];
-  if (parsed.getDay() === 6) return config.booking.saturdaySlots;
-  return config.booking.weekdaySlots;
+  const today = nairobiNow(now);
+  if (!parsed || parsed.getDay() === 0 || dateStr < today.date) return [];
+
+  const saturday = parsed.getDay() === 6;
+  const closes = toMinutes(saturday ? booking.saturdayCloses : booking.weekdayCloses);
+  return (saturday ? booking.saturdaySlots : booking.weekdaySlots).filter((slot) => {
+    const start = toMinutes(slot);
+    return start + durationMins <= closes && (dateStr > today.date || start > today.minutes);
+  });
 }
 
-export const bookingSchema = z
+/** Build the form schema from live salon settings so hours changed by staff apply at once. */
+export const createBookingSchema = ({ booking = DEFAULT_SALON_CONFIG.booking, services = [] } = {}) =>
+  z
   .object({
     parentName: z
       .string()
@@ -100,8 +125,7 @@ export const bookingSchema = z
         (val) => {
           const picked = parseLocalDateYmd(val);
           if (!picked) return false;
-          const today = parseLocalDateYmd(getTodayLocalYmd());
-          return picked >= today;
+          return val >= getTodayYmd();
         },
         { message: 'Please choose today or a future date.' },
       )
@@ -111,7 +135,10 @@ export const bookingSchema = z
           return picked !== null && picked.getDay() !== 0;
         },
         { message: 'We are closed on Sundays. Please pick Monday–Saturday.' },
-      ),
+      )
+      .refine((val) => val <= addDaysYmd(getTodayYmd(), booking.maxDaysAhead), {
+        message: `Please choose a date within the next ${booking.maxDaysAhead} days.`,
+      }),
     preferredTime: z
       .string()
       .trim()
@@ -125,12 +152,16 @@ export const bookingSchema = z
       .default(''),
   })
   .superRefine((data, ctx) => {
-    const validSlots = getTimeSlotsForDate(data.preferredDate);
-    if (validSlots.length > 0 && !validSlots.includes(data.preferredTime)) {
+    const service = services.find((item) => item.id === data.serviceId);
+    const validSlots = getTimeSlotsForDate(data.preferredDate, {
+      booking,
+      durationMins: service?.durationMins,
+    });
+    if (!validSlots.includes(data.preferredTime)) {
       ctx.addIssue({
         code: 'custom',
         path: ['preferredTime'],
-        message: 'Selected time is outside our opening hours for that day.',
+        message: 'Please choose an available time.',
       });
     }
   });

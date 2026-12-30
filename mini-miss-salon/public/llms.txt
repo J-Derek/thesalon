@@ -11,12 +11,12 @@
 ## Services (Starting KES Prices)
 - Braids & Plaits — KSh 1,500 (60 mins, Age 3+)
 - Blowouts & Straightening — KSh 1,200 (45 mins, Age 5+)
-- Haircuts & Trims — KSh 1,000 (30 mins, Age 2+)
-- Natural Hair Styling — KSh 1,500 (50 mins, Age 3+)
-- Updos & Special Occasion — KSh 2,000 (75 mins, Age 4+)
+- Haircuts & Trims — Price on request (30 mins, Age 2+)
+- Natural Hair Styling — Price on request (50 mins, Age 3+)
+- Updos & Special Occasion — Price on request (75 mins, Age 4+)
 - Mini Manicure — KSh 800 (30 mins, Age 4+)
 - Mini Pedicure — KSh 1,000 (30 mins, Age 4+)
-- Mani-Pedi Combo — KSh 1,500 (60 mins, Age 4+)
+- Mani-Pedi Combo — Price on request (60 mins, Age 4+)
 
 ## Key Pages
 - Home: https://thesalon-ten.vercel.app/

@@ -23,6 +23,8 @@ import {
 import SEO from '../components/SEO';
 import { useSalonData } from '../context/salonDataContext';
 import { PARTNERSHIP_TYPES, partnerInquirySchema } from '../lib/partnerInquirySchema';
+import { runtimeEnv } from '../config/env';
+import { buildWhatsAppUrl } from '../config/salonConfig';
 import { createPartnerInquiry } from '../services/partnersRepository';
 
 const AnimatedCounter = ({ target, suffix = '', label }) => {
@@ -64,12 +66,12 @@ const PILLARS = [
   {
     title: 'Economic Empowerment',
     icon: Briefcase,
-    desc: 'Vocational training and dignified employment for young women survivors of childhood sexual violence, building sustainable independence.',
+    desc: 'Vocational training and dignified employment for young women rebuilding their livelihoods.',
   },
   {
-    title: 'Therapeutic Reintegration',
+    title: 'Confidence & Belonging',
     icon: Heart,
-    desc: 'A joyful, safe salon setting where daily connection with children and families gently supports confidence and healing.',
+    desc: 'A joyful, supportive workplace where young women grow their skills and confidence.',
   },
   {
     title: 'Community Impact',
@@ -107,7 +109,9 @@ const PARTNERSHIP_CARDS = [
 
 const Partners = () => {
   const { config } = useSalonData();
+  const viaWhatsApp = runtimeEnv.mode === 'whatsapp-only';
   const [submitted, setSubmitted] = useState(false);
+  const [draftUrl, setDraftUrl] = useState('');
   const [submitError, setSubmitError] = useState('');
 
   const {
@@ -136,6 +140,21 @@ const Partners = () => {
 
   const onSubmit = async (values) => {
     setSubmitError('');
+    if (viaWhatsApp) {
+      // No backend connected: hand the message over instead of pretending it was sent.
+      setDraftUrl(
+        buildWhatsAppUrl(
+          [
+            'Hi Minnie Miss! I would like to partner with you.',
+            `Organization: ${values.organization}`,
+            `Contact: ${values.contactName}, ${values.email}${values.phone ? `, ${values.phone}` : ''}`,
+            `Message: ${values.message}`,
+          ].join('\n'),
+          config.whatsappNumber,
+        ),
+      );
+      return;
+    }
     try {
       await createPartnerInquiry(values);
       setSubmitted(true);
@@ -177,7 +196,7 @@ const Partners = () => {
           </h1>
           <p className="text-lg sm:text-xl text-white/80 leading-relaxed max-w-3xl mb-8">
             Minnie Miss Spa &amp; Salon is both a joyful children&apos;s spa in Kilimani and a
-            purpose-built social enterprise creating healing, skills, and livelihood pathways in Kenya.
+            purpose-built social enterprise creating skills and livelihoods in Kenya.
           </p>
           <div className="flex flex-wrap gap-3.5">
             <button
@@ -211,11 +230,11 @@ const Partners = () => {
               {[
                 {
                   icon: TrendingUp,
-                  text: 'Survivors of childhood sexual violence face steep barriers to economic, social, and emotional reintegration.',
+                  text: 'Many young women face steep barriers to steady work and independence.',
                 },
                 {
                   icon: GraduationCap,
-                  text: 'Trauma, stigma, and curriculum transitions leave many young women locked out of formal schooling.',
+                  text: 'Interrupted schooling leaves many without a route into skilled work.',
                 },
                 {
                   icon: Sparkles,
@@ -236,7 +255,7 @@ const Partners = () => {
           <div className="lg:col-span-6 space-y-5 text-base sm:text-lg text-muted leading-relaxed lg:pt-6">
             <h2 className="text-3xl font-heading font-bold text-text">Bridging Two Realities</h2>
             <p>
-              By training and employing young women survivors as our stylists and spa specialists,
+              By training and employing young women rebuilding their livelihoods,
               Minnie Miss turns every appointment into dignified income, practical mastery, and
               renewed belonging.
             </p>
@@ -283,7 +302,8 @@ const Partners = () => {
         </div>
       </section>
 
-      {/* Impact Stats */}
+      {/* Impact stats stay hidden until real figures are added to salonConfig.impactStats */}
+      {config.impactStats.length > 0 && (
       <section className="py-16 bg-ink-surface">
         <div className="max-w-4xl mx-auto px-5 sm:px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
           {config.impactStats.map((stat) => (
@@ -296,6 +316,7 @@ const Partners = () => {
           ))}
         </div>
       </section>
+      )}
 
       {/* Vision */}
       <section className="py-16 md:py-20 bg-bg text-center">
@@ -494,9 +515,24 @@ const Partners = () => {
                 </div>
 
                 <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-4 text-base">
-                  {isSubmitting ? 'Sending Inquiry...' : 'Submit Partnership Inquiry'}
+                  {isSubmitting
+                    ? 'Sending inquiry...'
+                    : viaWhatsApp
+                      ? 'Continue to WhatsApp'
+                      : 'Send Partnership Inquiry'}
                   <Send className="w-4 h-4" aria-hidden="true" />
                 </button>
+
+                {draftUrl && (
+                  <div role="status" className="p-5 rounded-2xl bg-bg-tint border border-border text-center space-y-3">
+                    <p className="text-sm text-text font-medium">
+                      One last step: your message is not with us until you send it.
+                    </p>
+                    <a href={draftUrl} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+                      Send on WhatsApp
+                    </a>
+                  </div>
+                )}
               </form>
             )}
           </div>

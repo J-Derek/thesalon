@@ -15,13 +15,12 @@ const AuthProvider = ({ children }) => {
   const [state, setState] = useState({
     user: null,
     isAdmin: false,
-    isDemo: getRuntimeMode() === 'local-fallback',
     loading: true,
   });
 
   useEffect(() => {
-    const unsub = subscribeToAuth(({ user, isAdmin, isDemo }) => {
-      setState({ user, isAdmin, isDemo, loading: false });
+    const unsub = subscribeToAuth(({ user, isAdmin }) => {
+      setState({ user, isAdmin, loading: false });
     });
     return () => unsub();
   }, []);

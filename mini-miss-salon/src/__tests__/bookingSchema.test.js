@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
-  bookingSchema,
+  createBookingSchema,
   normalizeKenyanPhone,
   getTimeSlotsForDate,
-  getTodayLocalYmd,
+  getTodayYmd,
 } from '../lib/bookingSchema';
 
 function findNextDayOfWeek(targetDay) {
@@ -27,6 +27,8 @@ function getPastDateYmd() {
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }
+
+const bookingSchema = createBookingSchema();
 
 describe('bookingSchema & Kenyan phone helpers', () => {
   it('normalizes valid Kenyan phone formats to +254XXXXXXXXX', () => {
@@ -79,6 +81,35 @@ describe('bookingSchema & Kenyan phone helpers', () => {
       notes: '',
     });
     expect(badSat.success).toBe(false);
-    expect(getTodayLocalYmd()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(getTodayYmd()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('hides times that have passed in Nairobi and services that would overrun closing', () => {
+    const now = new Date('2027-01-04T07:30:00Z'); // Monday 10:30 in Nairobi
+    expect(getTimeSlotsForDate('2027-01-04', { now })[0]).toBe('11:00');
+    expect(getTimeSlotsForDate('2027-01-05', { now, durationMins: 75 })).not.toContain('17:00');
+    expect(getTimeSlotsForDate('2027-01-10', { now })).toEqual([]);
+  });
+
+  it('follows opening hours changed by staff', () => {
+    const booking = {
+      weekdaySlots: ['19:00'],
+      weekdayCloses: '20:00',
+      saturdaySlots: [],
+      saturdayCloses: '17:00',
+      maxDaysAhead: 90,
+    };
+    const res = createBookingSchema({ booking }).safeParse({
+      parentName: 'Test Parent',
+      phone: '0712345678',
+      parentEmail: '',
+      childName: 'Nia',
+      childAge: 6,
+      serviceId: 'braids-and-plaits',
+      preferredDate: findNextDayOfWeek(2),
+      preferredTime: '19:00',
+      paymentMethod: 'pay_at_salon',
+    });
+    expect(res.success).toBe(true);
   });
 });

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Scissors, Wind, Leaf, Sparkles, Gem, Crown, ArrowRight, Clock, Users } from 'lucide-react';
 import SEO from '../components/SEO';
 import { useSalonData } from '../context/salonDataContext';
-import { formatKes } from '../config/salonConfig';
+import { formatServicePrice } from '../config/salonConfig';
 
 const CATEGORY_TABS = [
   { id: 'all', label: 'All Services' },
@@ -84,16 +84,13 @@ const Services = () => {
 
                 <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 shrink-0 pl-15 sm:pl-4">
                   <div className="text-left sm:text-right">
-                    <span className="block text-[11px] uppercase tracking-wider text-muted font-medium">
-                      Starting from
-                    </span>
-                    <span className="text-lg font-heading font-bold text-text tabular-nums">
-                      {formatKes(service.priceKes)}
+                    <span className="text-base sm:text-lg whitespace-nowrap font-heading font-bold text-text tabular-nums">
+                      {formatServicePrice(service)}
                     </span>
                   </div>
                   <Link
                     to={`/book?service=${encodeURIComponent(service.slug)}`}
-                    className="btn-primary !py-2 !px-5 !text-sm whitespace-nowrap"
+                    className="btn-primary !py-2 !px-4 sm:!px-5 !text-sm whitespace-nowrap"
                   >
                     Book This
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -117,7 +114,7 @@ const Services = () => {
     >
       <SEO
         title="Services & Pricing"
-        description="Explore gentle hair styling, braids, blowouts, trims, manicures, and pedicures for girls aged 2–12 at Minnie Miss Spa & Salon in Kilimani, Nairobi. Transparent KES pricing."
+        description="Explore gentle hair styling, braids, blowouts, trims, manicures, and pedicures for girls aged 2–12 at Minnie Miss Spa & Salon in Kilimani, Nairobi."
         path="/services"
       />
 
@@ -130,8 +127,8 @@ const Services = () => {
             Services &amp; Pricing
           </h1>
           <p className="text-base sm:text-lg text-muted leading-relaxed">
-            Every treatment uses child-safe products and gentle hands. Final pricing depends on
-            hair length and styling detail, confirmed before we begin.
+            The final price depends on hair length and style. For anything marked “Price on
+            request”, message us and we will give you a quote.
           </p>
         </div>
 
@@ -165,10 +162,10 @@ const Services = () => {
           <div className="mt-12 pt-8 border-t border-border bg-bg-tint/70 -mx-6 sm:-mx-10 md:-mx-12 -mb-6 sm:-mb-10 md:-mb-12 px-6 sm:px-10 md:px-12 pb-8 rounded-b-3xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div>
               <h2 className="text-xl font-heading font-bold text-text">
-                Transparent KES pricing · Zero surprise fees
+                Prices are starting prices
               </h2>
               <p className="text-sm text-muted mt-1">
-                Pay comfortably at the salon after her appointment — no account required to book.
+                We confirm the final price with you before we begin. Pay at the salon after her visit.
               </p>
             </div>
             <Link to="/book" className="btn-primary shrink-0">

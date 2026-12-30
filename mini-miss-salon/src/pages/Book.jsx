@@ -22,18 +22,21 @@ import SEO from '../components/SEO';
 import { useSalonData } from '../context/salonDataContext';
 import { useAuth } from '../context/authContext';
 import {
-  bookingSchema,
+  addDaysYmd,
+  createBookingSchema,
   getNextAvailableDateYmd,
   getTimeSlotsForDate,
-  getTodayLocalYmd,
+  getTodayYmd,
 } from '../lib/bookingSchema';
 import {
   buildBookingWhatsAppMessage,
   buildWhatsAppUrl,
   formatKes,
+  formatServicePrice,
 } from '../config/salonConfig';
 import {
   createBooking,
+  getAvailableSlots,
   listMyBookings,
   lookupBooking,
 } from '../services/bookingsRepository';
@@ -44,6 +47,15 @@ const STATUS_BADGE_MAP = {
   confirmed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   completed: 'bg-sky-50 text-sky-800 border-sky-200',
   cancelled: 'bg-rose-50 text-rose-800 border-rose-200',
+};
+
+const PAYMENT_LABELS = {
+  unpaid: 'Pay at the salon',
+  pending_payment: 'Deposit not received yet',
+  deposit_paid: 'Deposit paid',
+  paid_at_salon: 'Paid',
+  payment_review: 'Payment being checked by our team',
+  refunded: 'Refunded',
 };
 
 const Book = () => {
@@ -59,13 +71,18 @@ const Book = () => {
     logout,
   } = useAuth();
 
+  // Without a connected backend nothing can be saved, so the form hands over to WhatsApp.
+  const viaWhatsApp = envMode === 'whatsapp-only';
+  const depositsOn = !viaWhatsApp && config.booking.depositsEnabled;
+
   const [submitError, setSubmitError] = useState('');
   const [confirmation, setConfirmation] = useState(null);
   const [depositNotice, setDepositNotice] = useState('');
   const [checkingDeposit, setCheckingDeposit] = useState(false);
+  const [availability, setAvailability] = useState({ key: '', slots: null });
 
   // Guest booking lookup state
-  const [lookupRef, setLookupRef] = useState('');
+  const [lookupRef, setLookupRef] = useState(() => searchParams.get('ref') || '');
   const [lookupLast4, setLookupLast4] = useState('');
   const [lookupResult, setLookupResult] = useState(null);
   const [lookupError, setLookupError] = useState('');
@@ -81,6 +98,11 @@ const Book = () => {
   const defaultServiceParam = searchParams.get('service') || '';
   const initialDate = useMemo(() => getNextAvailableDateYmd(), []);
 
+  const schema = useMemo(
+    () => createBookingSchema({ booking: config.booking, services }),
+    [config.booking, services],
+  );
+
   const {
     register,
     handleSubmit,
@@ -89,7 +111,7 @@ const Book = () => {
     reset,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(bookingSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       parentName: '',
       phone: '',
@@ -109,10 +131,33 @@ const Book = () => {
   const selectedTime = useWatch({ control, name: 'preferredTime' });
   const paymentMethod = useWatch({ control, name: 'paymentMethod' });
 
-  const availableSlots = useMemo(
-    () => getTimeSlotsForDate(selectedDate, config),
-    [selectedDate, config],
+  const selectedService = useMemo(
+    () => services.find((item) => item.id === selectedServiceId) || null,
+    [services, selectedServiceId],
   );
+
+  // Ask the server which times are still free; until it answers, show opening hours.
+  const availabilityKey = selectedServiceId && selectedDate ? `${selectedDate}|${selectedServiceId}` : '';
+  useEffect(() => {
+    if (!availabilityKey) return undefined;
+    let active = true;
+    const [date, serviceId] = availabilityKey.split('|');
+    getAvailableSlots(date, serviceId)
+      .then((slots) => active && setAvailability({ key: availabilityKey, slots }))
+      .catch(() => active && setAvailability({ key: availabilityKey, slots: null }));
+    return () => {
+      active = false;
+    };
+  }, [availabilityKey]);
+
+  const availableSlots = useMemo(() => {
+    const open = getTimeSlotsForDate(selectedDate, {
+      booking: config.booking,
+      durationMins: selectedService?.durationMins,
+    });
+    const free = availability.key === availabilityKey ? availability.slots : null;
+    return free ? open.filter((slot) => free.includes(slot)) : open;
+  }, [selectedDate, config.booking, selectedService, availability, availabilityKey]);
 
   // Pre-fill service when arriving via /book?service=<slug>
   useEffect(() => {
@@ -130,8 +175,8 @@ const Book = () => {
 
   // Keep selected time valid when user toggles weekday <-> Saturday
   useEffect(() => {
-    if (availableSlots.length > 0 && !availableSlots.includes(selectedTime)) {
-      setValue('preferredTime', availableSlots[0], { shouldValidate: false });
+    if (!availableSlots.includes(selectedTime)) {
+      setValue('preferredTime', availableSlots[0] ?? '', { shouldValidate: false });
     }
   }, [availableSlots, selectedTime, setValue]);
 
@@ -153,19 +198,21 @@ const Book = () => {
 
   const visibleMyBookings = user?.uid ? myBookings : [];
 
-  const selectedService = useMemo(
-    () => services.find((s) => s.id === selectedServiceId || s.slug === selectedServiceId) || null,
-    [services, selectedServiceId],
-  );
-
   const onSubmit = async (values) => {
     setSubmitError('');
     setDepositNotice('');
+    if (viaWhatsApp) {
+      setConfirmation({
+        ...values,
+        serviceName: selectedService?.name,
+        priceKes: selectedService?.priceKes ?? null,
+      });
+      return;
+    }
     try {
       const created = await createBooking(values, {
         service: selectedService,
         parentUid: user?.uid || null,
-        depositKes: config.booking.depositKes,
       });
       setConfirmation(created);
       if (user?.uid) {
@@ -184,6 +231,10 @@ const Book = () => {
         notes: '',
       });
     } catch (err) {
+      setAvailability({ key: '', slots: null });
+      getAvailableSlots(values.preferredDate, values.serviceId)
+        .then((slots) => setAvailability({ key: `${values.preferredDate}|${values.serviceId}`, slots }))
+        .catch(() => {});
       setSubmitError(
         err?.message || 'Could not submit your booking request. Please try again or reach us on WhatsApp.',
       );
@@ -257,7 +308,7 @@ const Book = () => {
     >
       <SEO
         title="Book an Appointment"
-        description="Reserve a gentle hair or mini spa appointment for your daughter at Minnie Miss Spa & Salon in Kilimani, Nairobi. No account required — instant WhatsApp confirmation."
+        description="Reserve a gentle hair or mini spa appointment for your daughter at Minnie Miss Spa & Salon in Kilimani, Nairobi. No account needed."
         path="/book"
       />
 
@@ -270,8 +321,7 @@ const Book = () => {
             Book an Appointment
           </h1>
           <p className="text-base sm:text-lg text-muted leading-relaxed">
-            No account needed. Request your preferred time in under a minute and confirm directly
-            with our Kilimani team via WhatsApp or phone.
+            No account needed. Choose a time and our Kilimani team will confirm it with you.
           </p>
         </div>
 
@@ -373,27 +423,34 @@ const Book = () => {
                 aria-live="polite"
               >
                 <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-9 h-9" aria-hidden="true" />
+                  {viaWhatsApp ? (
+                    <MessageCircle className="w-9 h-9" aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 className="w-9 h-9" aria-hidden="true" />
+                  )}
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold mb-2">
-                    Request Received
-                  </p>
                   <h2 className="text-3xl font-heading font-bold text-text">
-                    {`We can't wait to welcome ${String(confirmation.childName || '').trim()}!`}
+                    {viaWhatsApp
+                      ? 'One last step: send it on WhatsApp'
+                      : `We can't wait to welcome ${confirmation.childName}!`}
                   </h2>
                   <p className="text-muted mt-2 text-sm sm:text-base">
-                    Save your reference number to check status anytime.
+                    {viaWhatsApp
+                      ? 'Your request is not with us yet. Tap the button to send it, and we will reply to confirm the time.'
+                      : 'Your request is in. We will confirm it shortly. Keep your reference to check its status.'}
                   </p>
                 </div>
 
                 <div className="bg-bg rounded-2xl border border-border p-5 text-left space-y-2.5 text-sm max-w-md mx-auto">
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted">Booking Reference</span>
-                    <strong className="text-primary font-mono tracking-wide tabular-nums">
-                      {confirmation.bookingRef}
-                    </strong>
-                  </div>
+                  {confirmation.bookingRef && (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted">Booking Reference</span>
+                      <strong className="text-primary font-mono tracking-wide tabular-nums">
+                        {confirmation.bookingRef}
+                      </strong>
+                    </div>
+                  )}
                   <div className="flex justify-between gap-2">
                     <span className="text-muted">Service</span>
                     <strong className="text-text">{confirmation.serviceName}</strong>
@@ -405,9 +462,9 @@ const Book = () => {
                     </strong>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-muted">Estimated Total</span>
+                    <span className="text-muted">Price</span>
                     <strong className="text-text tabular-nums">
-                      {formatKes(confirmation.priceKes)}
+                      {formatServicePrice(confirmation)}
                     </strong>
                   </div>
                   <div className="flex justify-between gap-2">
@@ -431,7 +488,7 @@ const Book = () => {
                     className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-whatsapp text-white font-semibold text-sm hover:opacity-95 transition-opacity"
                   >
                     <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                    Confirm via WhatsApp
+                    {viaWhatsApp ? 'Send on WhatsApp' : 'Message us on WhatsApp'}
                   </a>
 
                   {confirmation.paymentMethod === 'deposit_online' && (
@@ -460,7 +517,7 @@ const Book = () => {
                   onClick={() => setConfirmation(null)}
                   className="btn-ghost text-sm"
                 >
-                  Book another appointment
+                  {viaWhatsApp ? 'Change my details' : 'Book another appointment'}
                 </button>
               </div>
             ) : (
@@ -471,9 +528,6 @@ const Book = () => {
               >
                 <div className="flex items-center justify-between gap-4 border-b border-border/70 pb-4">
                   <h2 className="text-2xl font-heading font-bold text-text">Appointment Details</h2>
-                  <span className="text-xs font-semibold text-primary bg-primary-soft px-3 py-1 rounded-full">
-                    Guest Checkout
-                  </span>
                 </div>
 
                 {submitError && (
@@ -537,7 +591,7 @@ const Book = () => {
                     htmlFor="parentEmail"
                     className="block text-xs font-semibold uppercase tracking-wider text-text mb-2"
                   >
-                    Email Address <span className="text-muted font-normal normal-case">(optional — for receipts &amp; reminders)</span>
+                    Email Address <span className="text-muted font-normal normal-case">(optional, for booking updates)</span>
                   </label>
                   <input
                     id="parentEmail"
@@ -612,7 +666,7 @@ const Book = () => {
                     <option value="">Select a service...</option>
                     {services.map((svc) => (
                       <option key={svc.id} value={svc.id}>
-                        {svc.name} — From {formatKes(svc.priceKes)} ({svc.durationMins} mins)
+                        {svc.name}, {formatServicePrice(svc)} ({svc.durationMins} mins)
                       </option>
                     ))}
                   </select>
@@ -632,7 +686,7 @@ const Book = () => {
                       </span>
                     </div>
                     <span className="font-heading font-bold text-lg text-primary tabular-nums">
-                      From {formatKes(selectedService.priceKes)}
+                      {formatServicePrice(selectedService)}
                     </span>
                   </div>
                 )}
@@ -648,7 +702,8 @@ const Book = () => {
                     <input
                       id="preferredDate"
                       type="date"
-                      min={getTodayLocalYmd()}
+                      min={getTodayYmd()}
+                      max={addDaysYmd(getTodayYmd(), config.booking.maxDaysAhead)}
                       className="field-input"
                       {...register('preferredDate')}
                     />
@@ -676,7 +731,7 @@ const Book = () => {
                       {...register('preferredTime')}
                     >
                       {availableSlots.length === 0 ? (
-                        <option value="">Closed on Sundays</option>
+                        <option value="">No times left on this day</option>
                       ) : (
                         availableSlots.map((slot) => (
                           <option key={slot} value={slot}>
@@ -693,6 +748,7 @@ const Book = () => {
                   </div>
                 </div>
 
+                {depositsOn && (
                 <fieldset className="space-y-2.5">
                   <legend className="block text-xs font-semibold uppercase tracking-wider text-text mb-1">
                     Payment Preference
@@ -735,14 +791,13 @@ const Book = () => {
                           Optional {formatKes(config.booking.depositKes)} Deposit
                         </strong>
                         <span className="text-xs text-muted">
-                          {envMode === 'firebase'
-                            ? 'Paystack (M-Pesa / Card) or Stripe'
-                            : 'Activates once payment keys are added'}
+                          M-Pesa or card
                         </span>
                       </span>
                     </label>
                   </div>
                 </fieldset>
+                )}
 
                 <div>
                   <label
@@ -770,12 +825,16 @@ const Book = () => {
                   disabled={isSubmitting}
                   className="btn-primary w-full py-4 text-base"
                 >
-                  {isSubmitting ? 'Submitting Request...' : 'Request Appointment'}
+                  {isSubmitting
+                    ? 'Sending request...'
+                    : viaWhatsApp
+                      ? 'Continue to WhatsApp'
+                      : 'Request Appointment'}
                   <Send className="w-4 h-4" aria-hidden="true" />
                 </button>
 
                 <p className="text-center text-xs text-muted">
-                  We confirm every booking personally via WhatsApp or call within business hours.
+                  We use these details only to arrange her appointment.
                 </p>
               </form>
             )}
@@ -783,6 +842,7 @@ const Book = () => {
         </div>
 
         {/* Guest Lookup & Optional Parent Portal */}
+        {!viaWhatsApp && (
         <section className="mt-20 grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="card-editorial p-7 sm:p-8">
             <div className="flex items-center gap-2.5 mb-2">
@@ -790,8 +850,9 @@ const Book = () => {
               <h2 className="text-2xl font-heading font-bold text-text">Check My Booking</h2>
             </div>
             <p className="text-sm text-muted mb-5">
-              Already requested a slot? Look up your status with your booking reference and last 4
-              phone digits — no sign-in needed.
+              {searchParams.get('ref')
+                ? 'Back from paying a deposit? Enter the last 4 digits of your phone to see its status. It can take a minute to update.'
+                : 'Enter your booking reference and the last 4 digits of your phone number.'}
             </p>
             <form onSubmit={handleLookup} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -803,7 +864,7 @@ const Book = () => {
                     id="lookupRef"
                     type="text"
                     className="field-input font-mono uppercase"
-                    placeholder="MM-4821"
+                    placeholder="MM-7KQ2XA"
                     value={lookupRef}
                     onChange={(e) => setLookupRef(e.target.value)}
                   />
@@ -850,8 +911,9 @@ const Book = () => {
                 <p className="text-text font-semibold">{lookupResult.serviceName}</p>
                 <p className="text-muted text-xs tabular-nums">
                   {lookupResult.childFirstName} · {lookupResult.preferredDate} at{' '}
-                  {lookupResult.preferredTime} · {formatKes(lookupResult.priceKes)}
+                  {lookupResult.preferredTime} · {formatServicePrice(lookupResult)}
                 </p>
+                <p className="text-muted text-xs">{PAYMENT_LABELS[lookupResult.paymentStatus]}</p>
               </div>
             )}
           </div>
@@ -989,6 +1051,7 @@ const Book = () => {
             )}
           </div>
         </section>
+        )}
       </div>
     </motion.div>
   );

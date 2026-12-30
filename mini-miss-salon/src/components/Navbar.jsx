@@ -10,7 +10,6 @@ const NAV_LINKS = [
   { name: 'Services', path: '/services' },
   { name: 'About', path: '/about' },
   { name: 'Partners', path: '/partners' },
-  { name: 'Book', path: '/book' },
 ];
 
 const Navbar = () => {
@@ -36,6 +35,7 @@ const Navbar = () => {
   }, [isOpen]);
 
   return (
+    <>
     <header
       className={cn(
         'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
@@ -80,7 +80,7 @@ const Navbar = () => {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link to="/book" className="hidden md:inline-flex btn-primary !py-2.5 !px-6 !text-sm">
+          <Link to="/book" className="btn-primary !py-2.5 !px-5 sm:!px-6 !text-sm">
             Book Now
           </Link>
 
@@ -95,7 +95,9 @@ const Navbar = () => {
           </button>
         </div>
       </div>
+    </header>
 
+      {/* Outside the header: its blur would trap position: fixed children. */}
       <AnimatePresence>
         {isOpen && (
           <>
@@ -161,7 +163,7 @@ const Navbar = () => {
           </>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 };
 
