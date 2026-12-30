@@ -1,44 +1,26 @@
 /**
- * Build a pre-filled WhatsApp wa.me fallback link for instant parent/staff confirmation.
+ * Pre-filled wa.me link staff can use to message a parent about their booking.
  */
-export function buildWhatsAppConfirmationLink(booking, salonPhone = '254726875953') {
-  const digits = String(salonPhone).replace(/[^\d]/g, '');
-  const message = [
-    `Hi Minnie Miss! Appointment request received (${booking.bookingRef || 'New Booking'}).`,
-    `Child: ${booking.childName} (age ${booking.childAge})`,
-    `Service: ${booking.serviceName}`,
-    `Date & Time: ${booking.preferredDate} at ${booking.preferredTime}`,
-    `Parent: ${booking.parentName} (${booking.phone})`,
-  ].join('\n');
-
+export function buildWhatsAppConfirmationLink(booking, parentPhone) {
+  const digits = String(parentPhone || '').replace(/[^\d]/g, '');
+  const message = `Hi ${booking.parentName}, this is Minnie Miss about booking ${booking.bookingRef}: ${booking.serviceName} for ${booking.childName} on ${booking.preferredDate} at ${booking.preferredTime}.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
 /**
- * WhatsApp Cloud API adapter (Meta Graph API v21.0) with graceful skip when unconfigured.
+ * WhatsApp Cloud API adapter. Uses pre-approved templates because Meta rejects free text
+ * unless the recipient messaged the business in the last 24 hours.
  */
-export function createWhatsAppAdapter({
-  token = '',
-  phoneNumberId = '',
-  fetchImpl = fetch,
-} = {}) {
+export function createWhatsAppAdapter({ token = '', phoneNumberId = '', fetchImpl = fetch } = {}) {
   const isConfigured = Boolean(token && phoneNumberId);
 
-  async function sendTextMessage({ to, text }) {
-    if (!isConfigured) {
+  async function sendTemplate({ to, template, language = 'en', params = [] }) {
+    const recipient = String(to || '').replace(/[^\d]/g, '');
+    if (!isConfigured || !template || !recipient) {
       return {
         skipped: true,
         provider: 'whatsapp_cloud',
-        reason: 'WHATSAPP_CLOUD_TOKEN or WHATSAPP_PHONE_NUMBER_ID is not configured.',
-      };
-    }
-
-    const recipientDigits = String(to || '').replace(/[^\d]/g, '');
-    if (!recipientDigits) {
-      return {
-        skipped: true,
-        provider: 'whatsapp_cloud',
-        reason: 'No recipient WhatsApp number supplied.',
+        reason: 'WhatsApp keys, template name or recipient are not configured.',
       };
     }
 
@@ -46,35 +28,35 @@ export function createWhatsAppAdapter({
       `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`,
       {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messaging_product: 'whatsapp',
-          to: recipientDigits,
-          type: 'text',
-          text: { body: text },
+          to: recipient,
+          type: 'template',
+          template: {
+            name: template,
+            language: { code: language },
+            components: [
+              {
+                type: 'body',
+                // Meta rejects newlines, tabs and long runs of spaces inside parameters.
+                parameters: params.map((value) => ({
+                  type: 'text',
+                  text: String(value ?? '').replace(/\s+/g, ' ').trim() || '-',
+                })),
+              },
+            ],
+          },
         }),
       },
     );
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const msg = data?.error?.message || `WhatsApp Cloud send failed (${response.status})`;
-      throw new Error(msg);
+      throw new Error(data?.error?.message || `WhatsApp Cloud send failed (${response.status})`);
     }
-
-    return {
-      skipped: false,
-      provider: 'whatsapp_cloud',
-      id: data?.messages?.[0]?.id || null,
-    };
+    return { skipped: false, provider: 'whatsapp_cloud', id: data?.messages?.[0]?.id || null };
   }
 
-  return {
-    provider: 'whatsapp_cloud',
-    isConfigured,
-    sendTextMessage,
-  };
+  return { provider: 'whatsapp_cloud', isConfigured, sendTemplate };
 }

@@ -91,7 +91,8 @@ export function createPaystackAdapter({ secretKey = '', fetchImpl = fetch } = {}
       bookingId: data.metadata?.bookingId || null,
       bookingRef: data.metadata?.bookingRef || null,
       reference: data.reference || null,
-      amountPaidKes: Number.isFinite(data.amount) ? Math.round(data.amount / 100) : null,
+      amountPaidKes: Number.isFinite(data.amount) ? data.amount / 100 : 0,
+      currency: String(data.currency || '').toUpperCase(),
       paidAt: data.paid_at || new Date().toISOString(),
     };
   }

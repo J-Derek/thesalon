@@ -19,7 +19,7 @@ rules_version = '2';
 //   - name: string (1..100, non-blank)
 //   - category: string ('hair' | 'nails' | 'spa')
 //   - description: string (0..600)
-//   - priceKes: number (0..100000)
+//   - priceKes: number | null (0..100000; null means price on request)
 //   - durationMins: number (10..300)
 //   - ageRange: string (1..40, non-blank)
 //   - featured: bool
@@ -46,39 +46,12 @@ rules_version = '2';
 //   - updatedAt: timestamp | null
 //
 // Collection: bookings/{bookingId}
-// Access: Public guest create (no sign-in required).
-//         Read restricted to admin OR authenticated parent where resource.data.parentUid == request.auth.uid.
-//         Guest lookup goes through the `lookupBookingByRef` Cloud Function (Admin SDK).
-//         Update and delete restricted to admin only.
-// Required fields:
-//   - bookingRef: string (matches ^MM-[A-Z0-9]{4,8}$, immutable)
-//   - parentName: string (2..100, non-blank)
-//   - phone: string (9..20, phone characters only)
-//   - childName: string (1..80, non-blank)
-//   - childAge: number (1..17)
-//   - serviceId: string (1..80, non-blank)
-//   - serviceName: string (1..100, non-blank)
-//   - priceKes: number (0..100000)
-//   - durationMins: number (10..300)
-//   - preferredDate: string (format YYYY-MM-DD; regex validates format, not calendar logic like Feb 30)
-//   - preferredTime: string (format HH:MM, 00:00..23:59)
-//   - paymentMethod: string ('pay_at_salon' | 'deposit_online')
-//   - status: string (create MUST be 'pending'; update in 'pending' | 'confirmed' | 'completed' | 'cancelled')
-//   - paymentStatus: string (create MUST be 'unpaid'; update in 'unpaid' | 'pending_payment' | 'deposit_paid' | 'paid_at_salon' | 'refunded')
-//   - createdAt: timestamp (create MUST equal request.time, immutable)
-// Optional fields (create & update):
-//   - parentEmail: string | null (<= 160, empty or valid email format)
-//   - notes: string | null (<= 500)
-//   - depositKes: number | null (0..50000)
-//   - parentUid: string | null (on create: omitted, null, or == request.auth.uid; immutable on update)
-//   - phoneLast4: string | null (matches ^\d{4}$)
-//   - source: string | null ('web')
-//   - updatedAt: timestamp | null (on create if non-null: MUST equal request.time)
-// Settlement fields (FORBIDDEN on client create; allowed on admin update / written by Cloud Functions):
-//   - depositPaidKes: number | null (0..100000)
-//   - paidAt: timestamp | null
-//   - paymentReference: string | null (<= 120)
-//   - paymentProvider: string | null (<= 40)
+// Access: No client writes. Created and updated only by Cloud Functions (Admin SDK);
+//         see functions/src/bookings/service.js for the fields and their validation.
+//         Read by admins, or by the signed-in parent where parentUid == request.auth.uid.
+//
+// Collections: bookingDays, bookingRefs, rateLimits
+// Access: Cloud Functions only (covered by the deny-all catch-all).
 //
 // Collection: partnerInquiries/{inquiryId}
 // Access: Public create; admin-only read/update/delete.
@@ -157,37 +130,15 @@ service cloud.firestore {
         || data[key] is timestamp;
     }
 
-    function isValidOptionalRequestTime(data, key) {
-      return !(key in data)
-        || data[key] == null
-        || data[key] == request.time;
-    }
-
     function isValidNumber(val, minVal, maxVal) {
       return val is number
         && val >= minVal
         && val <= maxVal;
     }
 
-    function isValidOptionalNumber(data, key, minVal, maxVal) {
-      return !(key in data)
-        || data[key] == null
-        || isValidNumber(data[key], minVal, maxVal);
-    }
-
     function isValidEmail(email) {
       return email is string
         && email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
-    }
-
-    function isValidOptionalEmail(data, key, maxLen) {
-      return !(key in data)
-        || data[key] == null
-        || data[key] == ''
-        || (data[key] is string
-            && data[key].size() >= 5
-            && data[key].size() <= maxLen
-            && isValidEmail(data[key]));
     }
 
     function isValidPhone(val, minLen, maxLen) {
@@ -227,17 +178,6 @@ service cloud.firestore {
       return !('source' in data)
         || data.source == null
         || data.source == 'web';
-    }
-
-    function isValidDateYmd(val) {
-      // Validates YYYY-MM-DD format only (not calendar validity such as Feb 30).
-      return val is string
-        && val.matches('^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$');
-    }
-
-    function isValidTimeHm(val) {
-      return val is string
-        && val.matches('^([01]\\d|2[0-3]):[0-5]\\d$');
     }
 
     // ===============================================================
@@ -287,7 +227,7 @@ service cloud.firestore {
         && isValidNonBlankString(data.name, 1, 100)
         && data.category in ['hair', 'nails', 'spa']
         && isValidString(data.description, 0, 600)
-        && isValidNumber(data.priceKes, 0, 100000)
+        && (data.priceKes == null || isValidNumber(data.priceKes, 0, 100000))
         && isValidNumber(data.durationMins, 10, 300)
         && isValidNonBlankString(data.ageRange, 1, 40)
         && isValidOptionalString(data, 'badge', 40)
@@ -322,136 +262,6 @@ service cloud.firestore {
         && isValidNumber(data.order, 0, 1000)
         && isValidOptionalTimestamp(data, 'createdAt')
         && isValidOptionalTimestamp(data, 'updatedAt');
-    }
-
-    function isValidBookingParentUidOnCreate(data) {
-      return !('parentUid' in data)
-        || data.parentUid == null
-        || (isAuthenticated() && data.parentUid == request.auth.uid);
-    }
-
-    function isValidBookingCore(data) {
-      let requiredFields = [
-        'bookingRef',
-        'parentName',
-        'phone',
-        'childName',
-        'childAge',
-        'serviceId',
-        'serviceName',
-        'priceKes',
-        'durationMins',
-        'preferredDate',
-        'preferredTime',
-        'paymentMethod',
-        'status',
-        'paymentStatus',
-        'createdAt'
-      ];
-      return hasRequiredFields(data, requiredFields)
-        && data.bookingRef is string
-        && data.bookingRef.matches('^MM-[A-Z0-9]{4,8}$')
-        && isValidNonBlankString(data.parentName, 2, 100)
-        && isValidPhone(data.phone, 9, 20)
-        && isValidNonBlankString(data.childName, 1, 80)
-        && isValidNumber(data.childAge, 1, 17)
-        && isValidNonBlankString(data.serviceId, 1, 80)
-        && isValidNonBlankString(data.serviceName, 1, 100)
-        && isValidNumber(data.priceKes, 0, 100000)
-        && isValidNumber(data.durationMins, 10, 300)
-        && isValidDateYmd(data.preferredDate)
-        && isValidTimeHm(data.preferredTime)
-        && data.paymentMethod in ['pay_at_salon', 'deposit_online']
-        && data.status in ['pending', 'confirmed', 'completed', 'cancelled']
-        && data.paymentStatus in [
-          'unpaid',
-          'pending_payment',
-          'deposit_paid',
-          'paid_at_salon',
-          'refunded'
-        ]
-        && data.createdAt is timestamp
-        && isValidOptionalEmail(data, 'parentEmail', 160)
-        && isValidOptionalString(data, 'notes', 500)
-        && isValidOptionalNumber(data, 'depositKes', 0, 50000)
-        && (!('parentUid' in data) || data.parentUid == null || isValidString(data.parentUid, 1, 128))
-        && (!('phoneLast4' in data) || data.phoneLast4 == null || (data.phoneLast4 is string && data.phoneLast4.matches('^\\d{4}$')))
-        && isValidOptionalSource(data)
-        && isValidOptionalTimestamp(data, 'updatedAt');
-    }
-
-    function isValidBookingOnCreate(data) {
-      let allowedFields = [
-        'bookingRef',
-        'parentName',
-        'phone',
-        'childName',
-        'childAge',
-        'serviceId',
-        'serviceName',
-        'priceKes',
-        'durationMins',
-        'preferredDate',
-        'preferredTime',
-        'paymentMethod',
-        'status',
-        'paymentStatus',
-        'createdAt',
-        'parentEmail',
-        'notes',
-        'depositKes',
-        'parentUid',
-        'phoneLast4',
-        'source',
-        'updatedAt'
-      ];
-      // Explicitly excludes settlement fields: depositPaidKes, paidAt,
-      // paymentReference, and paymentProvider.
-      return hasOnlyAllowedFields(data, allowedFields)
-        && isValidBookingCore(data)
-        && data.status == 'pending'
-        && data.paymentStatus == 'unpaid'
-        && data.createdAt == request.time
-        && isValidOptionalRequestTime(data, 'updatedAt')
-        && isValidBookingParentUidOnCreate(data);
-    }
-
-    function isValidBookingOnUpdate(data) {
-      let allowedFields = [
-        'bookingRef',
-        'parentName',
-        'phone',
-        'childName',
-        'childAge',
-        'serviceId',
-        'serviceName',
-        'priceKes',
-        'durationMins',
-        'preferredDate',
-        'preferredTime',
-        'paymentMethod',
-        'status',
-        'paymentStatus',
-        'createdAt',
-        'parentEmail',
-        'notes',
-        'depositKes',
-        'parentUid',
-        'phoneLast4',
-        'source',
-        'updatedAt',
-        'depositPaidKes',
-        'paidAt',
-        'paymentReference',
-        'paymentProvider'
-      ];
-      return hasOnlyAllowedFields(data, allowedFields)
-        && isValidBookingCore(data)
-        && isValidOptionalNumber(data, 'depositPaidKes', 0, 100000)
-        && isValidOptionalTimestamp(data, 'paidAt')
-        && isValidOptionalString(data, 'paymentReference', 120)
-        && isValidOptionalString(data, 'paymentProvider', 40)
-        && areImmutableFieldsUnchanged(['bookingRef', 'createdAt', 'parentUid']);
     }
 
     function isValidPartnerInquiryCore(data) {
@@ -551,18 +361,13 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Guest & parent bookings:
-    // - Anyone can submit a new pending, unpaid booking without signing in.
-    // - Public reads/lists are denied to protect parent/child PII; guest lookup
-    //   must go through the `lookupBookingByRef` Cloud Function (Admin SDK).
-    // - Authenticated parents can read/list only their own bookings (parentUid == uid).
-    // - Only admins can update or delete bookings.
+    // Bookings are written only by Cloud Functions, which check price, hours, capacity and
+    // payment state. No client, staff included, can write one directly.
+    // Staff read all bookings; signed-in parents read only their own; guests use lookupBookingByRef.
     match /bookings/{bookingId} {
       allow read: if isAdmin()
         || (isAuthenticated() && resource.data.parentUid == request.auth.uid);
-      allow create: if isValidBookingOnCreate(request.resource.data);
-      allow update: if isAdmin() && isValidBookingOnUpdate(request.resource.data);
-      allow delete: if isAdmin();
+      allow write: if false;
     }
 
     // Partnership inquiries:

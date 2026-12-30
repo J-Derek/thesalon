@@ -10,7 +10,7 @@ export function createStripeAdapter({
   webhookSecret = '',
   fetchImpl = fetch,
 } = {}) {
-  const isConfigured = Boolean(secretKey && secretKey.trim().length > 0);
+  const isConfigured = Boolean(secretKey.trim() && webhookSecret.trim());
 
   async function initializeDeposit({
     bookingId,
@@ -23,7 +23,7 @@ export function createStripeAdapter({
       return {
         configured: false,
         provider: 'stripe',
-        reason: 'STRIPE_SECRET_KEY is not configured.',
+        reason: 'STRIPE_SECRET_KEY or STRIPE_WEBHOOK_SECRET is not configured.',
       };
     }
 
@@ -32,8 +32,8 @@ export function createStripeAdapter({
       throw new Error('Deposit amount must be a positive KES value.');
     }
 
-    const successUrl = `${callbackUrl}${callbackUrl.includes('?') ? '&' : '?'}payment=success&ref=${encodeURIComponent(bookingRef)}`;
-    const cancelUrl = `${callbackUrl}${callbackUrl.includes('?') ? '&' : '?'}payment=cancelled&ref=${encodeURIComponent(bookingRef)}`;
+    const successUrl = `${callbackUrl}${callbackUrl.includes('?') ? '&' : '?'}payment=success`;
+    const cancelUrl = `${callbackUrl}${callbackUrl.includes('?') ? '&' : '?'}payment=cancelled`;
 
     const params = new URLSearchParams({
       mode: 'payment',
@@ -111,7 +111,7 @@ export function createStripeAdapter({
 
   function parseWebhookEvent(payload) {
     const obj = payload?.data?.object;
-    if (payload?.type !== 'checkout.session.completed' || !obj) {
+    if (payload?.type !== 'checkout.session.completed' || obj?.payment_status !== 'paid') {
       return { matched: false };
     }
 
@@ -121,7 +121,8 @@ export function createStripeAdapter({
       bookingId: obj.metadata?.bookingId || obj.client_reference_id || null,
       bookingRef: obj.metadata?.bookingRef || null,
       reference: obj.id || null,
-      amountPaidKes: Number.isFinite(obj.amount_total) ? Math.round(obj.amount_total / 100) : null,
+      amountPaidKes: Number.isFinite(obj.amount_total) ? obj.amount_total / 100 : 0,
+      currency: String(obj.currency || '').toUpperCase(),
       paidAt: new Date().toISOString(),
     };
   }

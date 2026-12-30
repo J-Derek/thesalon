@@ -3,10 +3,9 @@ import { createStripeAdapter } from './stripeAdapter.js';
 
 /**
  * Factory returning the active deposit payment adapter behind one interface.
- * Supports "paystack" (default, M-Pesa + cards) and "stripe".
+ * The provider name comes from integrations.json: "paystack" (M-Pesa + cards), "stripe" or "none".
  */
-export function getPaymentAdapter(env = process.env, { fetchImpl = fetch } = {}) {
-  const provider = String(env.PAYMENT_PROVIDER || 'paystack').trim().toLowerCase();
+export function getPaymentAdapter(provider, env = process.env, { fetchImpl = fetch } = {}) {
 
   if (provider === 'stripe') {
     return createStripeAdapter({
@@ -17,7 +16,7 @@ export function getPaymentAdapter(env = process.env, { fetchImpl = fetch } = {})
   }
 
   return createPaystackAdapter({
-    secretKey: env.PAYSTACK_SECRET_KEY || '',
+    secretKey: provider === 'paystack' ? env.PAYSTACK_SECRET_KEY || '' : '',
     fetchImpl,
   });
 }

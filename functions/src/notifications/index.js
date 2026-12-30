@@ -1,6 +1,9 @@
 import { createResendAdapter } from './resendAdapter.js';
 import { createWhatsAppAdapter, buildWhatsAppConfirmationLink } from './whatsappAdapter.js';
 
+const SALON_NUMBER = '254726875953';
+const SALON_EMAIL = 'hello@minniemisssalon.co.ke';
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -10,89 +13,152 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
-export async function notifyNewBooking(booking, env = process.env, { fetchImpl = fetch } = {}) {
-  const resend = createResendAdapter({
-    apiKey: env.RESEND_API_KEY || '',
-    fromAddress: env.EMAIL_FROM || 'Minnie Miss Spa & Salon <bookings@minniemisssalon.co.ke>',
-    fetchImpl,
-  });
-  const whatsapp = createWhatsAppAdapter({
-    token: env.WHATSAPP_CLOUD_TOKEN || '',
-    phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID || '',
-    fetchImpl,
-  });
-
-  const salonEmail = env.SALON_NOTIFICATION_EMAIL || 'hello@minniemisssalon.co.ke';
-  const staffWhatsApp = env.WHATSAPP_STAFF_NUMBER || '254726875953';
-  const waLink = buildWhatsAppConfirmationLink(booking, staffWhatsApp);
-
-  const summaryHtml = `
-    <div style="font-family: 'DM Sans', Arial, sans-serif; color: #1E1828; max-width: 560px; margin: 0 auto; padding: 24px; background: #FFF8FA; border-radius: 16px;">
-      <h2 style="color: #C82E6B; margin-top: 0;">Minnie Miss Spa &amp; Salon</h2>
-      <p>Appointment request <strong>${escapeHtml(booking.bookingRef)}</strong> has been received.</p>
-      <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border-radius: 12px; padding: 12px;">
-        <tr><td style="padding: 8px; color: #525266;">Child</td><td style="padding: 8px; font-weight: 600;">${escapeHtml(booking.childName)} (age ${escapeHtml(booking.childAge)})</td></tr>
-        <tr><td style="padding: 8px; color: #525266;">Parent</td><td style="padding: 8px; font-weight: 600;">${escapeHtml(booking.parentName)} &middot; ${escapeHtml(booking.phone)}</td></tr>
-        <tr><td style="padding: 8px; color: #525266;">Service</td><td style="padding: 8px; font-weight: 600;">${escapeHtml(booking.serviceName)}</td></tr>
-        <tr><td style="padding: 8px; color: #525266;">Date &amp; Time</td><td style="padding: 8px; font-weight: 600;">${escapeHtml(booking.preferredDate)} at ${escapeHtml(booking.preferredTime)}</td></tr>
-        <tr><td style="padding: 8px; color: #525266;">Estimated Total</td><td style="padding: 8px; font-weight: 600;">KSh ${Number(booking.priceKes || 0).toLocaleString('en-KE')}</td></tr>
-      </table>
-      ${booking.notes ? `<p style="margin-top: 16px; color: #525266;"><strong>Notes:</strong> ${escapeHtml(booking.notes)}</p>` : ''}
-      <p style="margin-top: 20px;">
-        <a href="${escapeHtml(waLink)}" style="background: #C82E6B; color: #FFFFFF; padding: 10px 18px; border-radius: 999px; text-decoration: none; display: inline-block;">Open WhatsApp Confirmation</a>
-      </p>
-    </div>
-  `;
-
-  const results = {
-    whatsappFallbackUrl: waLink,
-    staffEmail: await resend.sendEmail({
-      to: salonEmail,
-      subject: `New booking ${booking.bookingRef} — ${booking.serviceName}`,
-      html: summaryHtml,
-      replyTo: booking.parentEmail || undefined,
+function createChannels(env, fetchImpl) {
+  return {
+    email: createResendAdapter({
+      apiKey: env.RESEND_API_KEY || '',
+      fromAddress: env.EMAIL_FROM || `Minnie Miss Spa & Salon <bookings@minniemisssalon.co.ke>`,
+      fetchImpl,
     }),
-    parentEmail: booking.parentEmail
-      ? await resend.sendEmail({
-          to: booking.parentEmail,
-          subject: `We received your Minnie Miss booking (${booking.bookingRef})`,
-          html: summaryHtml,
-        })
-      : { skipped: true, reason: 'No parentEmail supplied.' },
-    staffWhatsApp: await whatsapp.sendTextMessage({
-      to: staffWhatsApp,
-      text: `New Minnie Miss booking ${booking.bookingRef}: ${booking.serviceName} for ${booking.childName} on ${booking.preferredDate} at ${booking.preferredTime}. Parent: ${booking.parentName} (${booking.phone}).`,
+    whatsapp: createWhatsAppAdapter({
+      token: env.WHATSAPP_CLOUD_TOKEN || '',
+      phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID || '',
+      fetchImpl,
     }),
   };
-
-  return results;
 }
 
-export async function notifyNewPartnerInquiry(
-  inquiry,
-  env = process.env,
-  { fetchImpl = fetch } = {},
-) {
-  const resend = createResendAdapter({
-    apiKey: env.RESEND_API_KEY || '',
-    fromAddress: env.EMAIL_FROM || 'Minnie Miss Spa & Salon <bookings@minniemisssalon.co.ke>',
-    fetchImpl,
-  });
+function layout(intro, rows, footer = '') {
+  const cells = rows
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:8px;color:#525266;">${escapeHtml(label)}</td><td style="padding:8px;font-weight:600;">${escapeHtml(value)}</td></tr>`,
+    )
+    .join('');
+  return `<div style="font-family:Arial,sans-serif;color:#1E1828;max-width:560px;margin:0 auto;padding:24px;background:#FFF8FA;">
+<h2 style="color:#C82E6B;margin-top:0;">Minnie Miss Spa &amp; Salon</h2>
+<p>${escapeHtml(intro)}</p>
+<table style="width:100%;border-collapse:collapse;background:#FFFFFF;">${cells}</table>
+${footer}</div>`;
+}
 
-  const salonEmail = env.SALON_NOTIFICATION_EMAIL || 'hello@minniemisssalon.co.ke';
-  return resend.sendEmail({
-    to: salonEmail,
-    subject: `Partner Inquiry (${inquiry.partnershipType}): ${inquiry.organization}`,
-    replyTo: inquiry.email,
-    html: `
-      <div style="font-family: Arial, sans-serif; color: #1E1828;">
-        <h2 style="color: #C82E6B;">New Partnership Inquiry</h2>
-        <p><strong>Organization:</strong> ${escapeHtml(inquiry.organization)}</p>
-        <p><strong>Contact:</strong> ${escapeHtml(inquiry.contactName)} (${escapeHtml(inquiry.email)}${inquiry.phone ? ` · ${escapeHtml(inquiry.phone)}` : ''})</p>
-        <p><strong>Track:</strong> ${escapeHtml(inquiry.partnershipType)}</p>
-        <p><strong>Message:</strong><br/>${escapeHtml(inquiry.message)}</p>
-      </div>
-    `,
+const priceText = (kes) =>
+  kes > 0 ? `From KSh ${Number(kes).toLocaleString('en-KE')}` : 'Price on request';
+const when = (b) => `${b.preferredDate} at ${b.preferredTime}`;
+
+/** Send every message independently so one failing channel never blocks the others. */
+async function settle(jobs) {
+  const names = Object.keys(jobs);
+  const results = await Promise.allSettled(names.map((name) => jobs[name]()));
+  return Object.fromEntries(
+    results.map((r, i) => [
+      names[i],
+      r.status === 'fulfilled' ? r.value : { failed: true, reason: r.reason?.message || 'unknown' },
+    ]),
+  );
+}
+
+export function notifyNewBooking(booking, env = process.env, { fetchImpl = fetch } = {}) {
+  const { email, whatsapp } = createChannels(env, fetchImpl);
+  const parentLink = buildWhatsAppConfirmationLink(booking, booking.phone);
+
+  return settle({
+    staffEmail: () =>
+      email.sendEmail({
+        to: env.SALON_NOTIFICATION_EMAIL || SALON_EMAIL,
+        subject: `New booking ${booking.bookingRef}: ${booking.serviceName}`,
+        replyTo: booking.parentEmail || undefined,
+        html: layout(
+          `New appointment request ${booking.bookingRef}.`,
+          [
+            ['Child', `${booking.childName} (age ${booking.childAge})`],
+            ['Parent', `${booking.parentName}, ${booking.phone}`],
+            ['Service', booking.serviceName],
+            ['When', when(booking)],
+            ['Price', priceText(booking.priceKes)],
+            ['Notes', booking.notes || '-'],
+          ],
+          `<p><a href="${escapeHtml(parentLink)}">Message this parent on WhatsApp</a></p>`,
+        ),
+      }),
+    parentEmail: () =>
+      email.sendEmail({
+        to: booking.parentEmail,
+        subject: `We received your booking request (${booking.bookingRef})`,
+        html: layout(
+          'Thank you. We have your request and will confirm it shortly.',
+          [
+            ['Reference', booking.bookingRef],
+            ['Service', booking.serviceName],
+            ['When', when(booking)],
+            ['Price', priceText(booking.priceKes)],
+          ],
+        ),
+      }),
+    staffWhatsApp: () =>
+      whatsapp.sendTemplate({
+        to: env.WHATSAPP_STAFF_NUMBER || SALON_NUMBER,
+        template: env.WHATSAPP_TEMPLATE_STAFF_NEW,
+        language: env.WHATSAPP_TEMPLATE_LANGUAGE,
+        params: [booking.bookingRef, booking.serviceName, when(booking), booking.phone],
+      }),
+  });
+}
+
+/** Tell the parent when staff confirm or cancel. */
+export function notifyBookingStatus(booking, env = process.env, { fetchImpl = fetch } = {}) {
+  const messages = {
+    confirmed: {
+      subject: `Confirmed: ${booking.serviceName} on ${booking.preferredDate}`,
+      intro: 'Your appointment is confirmed. We look forward to seeing you.',
+      template: env.WHATSAPP_TEMPLATE_CONFIRMED,
+    },
+    cancelled: {
+      subject: `Cancelled: booking ${booking.bookingRef}`,
+      intro: 'Your appointment has been cancelled. Message us on WhatsApp to choose another time.',
+      template: env.WHATSAPP_TEMPLATE_CANCELLED,
+    },
+  };
+  const message = messages[booking.status];
+  if (!message) return Promise.resolve({});
+  const { email, whatsapp } = createChannels(env, fetchImpl);
+
+  return settle({
+    parentEmail: () =>
+      email.sendEmail({
+        to: booking.parentEmail,
+        subject: message.subject,
+        html: layout(message.intro, [
+          ['Reference', booking.bookingRef],
+          ['Service', booking.serviceName],
+          ['When', when(booking)],
+        ]),
+      }),
+    parentWhatsApp: () =>
+      whatsapp.sendTemplate({
+        to: booking.phone,
+        template: message.template,
+        language: env.WHATSAPP_TEMPLATE_LANGUAGE,
+        params: [booking.bookingRef, booking.serviceName, when(booking)],
+      }),
+  });
+}
+
+export function notifyNewPartnerInquiry(inquiry, env = process.env, { fetchImpl = fetch } = {}) {
+  const { email } = createChannels(env, fetchImpl);
+  return settle({
+    staffEmail: () =>
+      email.sendEmail({
+        to: env.SALON_NOTIFICATION_EMAIL || SALON_EMAIL,
+        subject: `Partner inquiry: ${inquiry.organization}`,
+        replyTo: inquiry.email,
+        html: layout('New partnership inquiry.', [
+          ['Organization', inquiry.organization],
+          ['Contact', `${inquiry.contactName}, ${inquiry.email}, ${inquiry.phone || 'no phone'}`],
+          ['Track', inquiry.partnershipType],
+          ['Message', inquiry.message],
+        ]),
+      }),
   });
 }
 

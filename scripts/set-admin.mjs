@@ -6,8 +6,10 @@
  */
 import { createRequire } from 'node:module';
 
-const require = createRequire(import.meta.url);
-const admin = require('../functions/node_modules/firebase-admin');
+// Resolve packages from functions/, where firebase-admin is installed.
+const require = createRequire(new URL('../functions/package.json', import.meta.url));
+const { initializeApp } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
 
 const email = process.argv[2];
 if (!email) {
@@ -18,13 +20,11 @@ if (!email) {
 const projectId =
   process.env.FIREBASE_PROJECT_ID || process.env.GCLOUD_PROJECT || 'demo-minnie-miss';
 
-if (!admin.apps.length) {
-  admin.initializeApp({ projectId });
-}
+initializeApp({ projectId });
 
 async function run() {
-  const user = await admin.auth().getUserByEmail(email);
-  await admin.auth().setCustomUserClaims(user.uid, {
+  const user = await getAuth().getUserByEmail(email);
+  await getAuth().setCustomUserClaims(user.uid, {
     ...(user.customClaims || {}),
     admin: true,
   });
