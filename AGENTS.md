@@ -1,6 +1,6 @@
 # Agents Guide — Minnie Miss Spa & Salon
 
-Welcome to the **Minnie Miss Spa & Salon** repository (`J-Derek/thesalon`). This project is a boutique children's spa & hair salon web app in Kilimani, Nairobi (ages 2–12), featuring a plug-and-play Firebase backend pipeline with graceful local fallback.
+Welcome to the **Minnie Miss Spa & Salon** repository (`J-Derek/thesalon`). This project is a boutique children's spa & hair salon web app in Kilimani, Nairobi (ages 2–12), with a Firebase backend that activates when keys are added.
 
 ## Tech Stack & Essential Commands
 
@@ -21,7 +21,8 @@ Always run frontend commands from `mini-miss-salon/`:
 Run Cloud Functions checks from `functions/`:
 
 - `npm run lint` — Syntax-check all Cloud Functions modules
-- `npm test` — Run payment & notification adapter unit tests (`node --test`)
+- `npm test` — Unit tests for scheduling, payments and notifications
+- `npm run test:emulator` — Booking, payment and security-rule tests on real emulators (needs Java 21)
 
 Run seed/admin scripts from the **repo root**:
 
@@ -35,22 +36,25 @@ thesalon/
 ├── AGENTS.md                 # This guide
 ├── DESIGN.md                 # Warm Nairobi Boutique Editorial design tokens & QA checklist
 ├── CONNECT_KEYS.md           # Step-by-step live Firebase / payment / notification setup
-├── OVERNIGHT_REPORT.md       # Summary of modernization, QA results, and handoff notes
+├── OVERNIGHT_REPORT.md       # What was found, fixed, and is still pending
 ├── firebase.json             # Firestore, Storage, Functions v2, and Emulator config
 ├── firestore.rules           # Production security rules (RBAC via admin claim, PII isolation)
 ├── firestore.indexes.json    # Composite indexes
 ├── storage.rules             # Auth-gated admin uploads (MIME + 5 MB cap)
 ├── scripts/                  # Idempotent seed.mjs and set-admin.mjs helpers
 ├── functions/                # Node 22 ESM Cloud Functions v2
-│   ├── src/payments/         # Paystack (default) & Stripe unified deposit adapter
-│   ├── src/notifications/    # Resend email & WhatsApp Cloud API + wa.me fallback
-│   └── test/                 # Adapter & HMAC signature tests
+│   ├── integrations.json     # On/off switches for payments, email, WhatsApp, App Check
+│   ├── src/bookings/         # Schedule rules, input schemas, booking transactions
+│   ├── src/payments/         # Paystack & Stripe adapters, deposit and webhook logic
+│   ├── src/notifications/    # Resend email & WhatsApp template messages
+│   ├── src/lib/              # Secrets, rate limits, errors
+│   └── test/                 # Unit tests; test/emulator/ needs the emulators
 └── mini-miss-salon/          # Vite frontend (Vercel Root Directory)
-    ├── vercel.json           # SPA route rewrite rule
+    ├── vercel.json           # SPA rewrite, asset caching, security headers
     ├── public/               # favicon.svg, og.png, robots.txt, sitemap.xml, llms.txt
     └── src/
-        ├── assets/           # Optimized WebP hero, about, service, and 14 salon gallery photos
-        ├── config/           # env.js (Zod runtime mode), salonConfig.js (single source of truth)
+        ├── assets/           # Real salon photos and illustrative service pictures
+        ├── config/           # env.js (Zod runtime mode), salonDefaults.json (single source of truth, shared with seed.mjs)
         ├── context/          # AuthContext & SalonDataContext
         ├── data/             # gallerySeed.js
         ├── layouts/          # RootLayout.jsx (persistent Navbar, WhatsApp float, Footer)
@@ -63,9 +67,11 @@ thesalon/
 
 ## Architecture & Conventions
 
-- **Brand & Single Source of Truth:** Canonical brand is **Minnie Miss Spa & Salon**. Never hardcode phone numbers, emails, hours, or prices inside components — always read from `src/config/salonConfig.js` / `useSalonData()`.
+- **Brand & Single Source of Truth:** Canonical brand is **Minnie Miss Spa & Salon**. Never hardcode phone numbers, emails, hours, or prices inside components — read them through `useSalonData()`. Defaults live in `src/config/salonDefaults.json`. `priceKes: null` means "Price on request"; never invent a price.
 - **Keep `mini-miss-salon/` directory name:** Vercel's project root points here.
-- **Zero-Key Fallback:** `src/config/env.js` resolves `firebase`, `emulator`, or `local-fallback`. When keys are missing, all booking, partner inquiry, gallery, and admin flows work seamlessly against `localStorage` with zero crashes.
+- **Runtime modes (`src/config/env.js`):** `firebase` when keys are set. Without keys, development uses `local-fallback` (demo data) or `emulator`, and a production build uses `whatsapp-only`: nothing stored, no demo login. Never show a booking as received unless the server saved it.
+- **Bookings are written only by Cloud Functions.** `firestore.rules` denies every client write, staff included. All creation and status changes go through `functions/src/bookings/service.js`, which keeps `bookingDays/{date}` in step to prevent double-booking. `src/lib/bookingSchema.js` mirrors the opening-hours rules for the form; change both together.
+- **Firebase loads on demand:** import the SDK only in `src/services/firebaseSdk.js`, and pages lazily in `App.jsx`.
 - **Guest-First Booking:** Never force parents to create an account to book. Public `bookings` reads are denied in `firestore.rules`; guest status lookups go through the `lookupBookingByRef` Cloud Function.
 - **Tailwind 4 & Design Tokens:** Configured in `src/index.css` via `:root` and `@theme`. Follow `DESIGN.md` (`Plus Jakarta Sans` + `DM Sans`, WCAG AA `#C82E6B` primary and `#525266` muted text, reduced-motion support).
 - **ESLint React Refresh:** Keep contexts/hooks (`authContext.js`, `salonDataContext.js`) separate from component provider files. Do not call `setState` synchronously inside `useEffect`.

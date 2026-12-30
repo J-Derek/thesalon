@@ -6,10 +6,11 @@ A concise visual system specification guiding the **Warm Nairobi Boutique Editor
 
 Minnie Miss is a gentle, joyful, child-centred spa and hair salon in Kilimani, Nairobi serving girls aged 2–12 — and a social enterprise creating vocational opportunities for young women. The interface must feel **warm, calm, trustworthy, and editorial**, never noisy or generic:
 
-- **No gimmicky asymmetry:** Replace alternating `48px 12px` card corners and pulsing blur blobs with disciplined radii (`rounded-2xl`, `rounded-3xl`, `rounded-t-[8rem]` strictly for the hero portrait arch).
+- **No gimmicky asymmetry:** Replace alternating `48px 12px` card corners and pulsing blur blobs with disciplined radii (`rounded-2xl`, `rounded-3xl`, `rounded-t-[9rem]` strictly for the desktop hero arch).
 - **No font soup:** Two harmonious typefaces only — `Plus Jakarta Sans` (editorial display headings & pull quotes) + `DM Sans` (UI controls, labels, body copy, and tabular KES pricing).
-- **No hotlinks or watermarked stock:** Every visible image is a crisp local `.webp` asset (real Kilimani salon interior photos in the gallery + warm cohesive bespoke service visuals).
-- **Frictionless parent trust:** Guests book without signing up. Pricing in `KES`, opening hours, age ranges, child-safe reassurance, and direct WhatsApp confirmation are always clear.
+- **Show the real room:** The homepage hero, About photo, gallery and link preview are real photos of the salon. The service pictures are illustrative and labelled as such until real client photos (with parents' consent) replace them.
+- **One signature:** The salon's polka-dot wallpaper (`.bg-polka`) marks the hero and closing bands. Use it nowhere else, and never behind small text.
+- **Frictionless parent trust:** Guests book without signing up. Pricing in `KES`, opening hours, age ranges, and what happens next are always clear. Never say a booking was received unless the server saved it.
 
 ## 2. Color System (WCAG AA Checked)
 
@@ -24,7 +25,7 @@ Minnie Miss is a gentle, joyful, child-centred spa and hair salon in Kilimani, N
 | Ink | `--clr-text` | `#1E1828` | Deep plum-charcoal headings & primary text (**16.5:1** on `#FFF8FA`) |
 | Muted Ink | `--clr-muted` | `#525266` | Body copy, captions, labels (**7.3:1** on `#FFF8FA`, **7.7:1** on `#FFFFFF`) |
 | Border | `--clr-border` | `#F2D4E1` | Hairline dividers and form field borders |
-| Gold | `--clr-gold` | `#9A7422` | Accessible eyebrow labels & rules on light backgrounds (**4.2:1** large / bold; decorative hairlines) |
+| Gold | `--clr-gold` | `#856318` | Eyebrow labels & rules on light backgrounds (above **4.5:1** on `#FFF8FA`) |
 | Gold Accent | `--clr-gold-light` | `#E8D5A3` | Headings & accents on dark plum (`#1E1828`) surfaces |
 | Dark Surface | `--clr-ink-surface` | `#1E1828` | Footer & Partners hero/stats sections |
 | WhatsApp | `--clr-whatsapp` | `#1E9E4B` | Accessible WhatsApp action green |
@@ -40,7 +41,7 @@ Minnie Miss is a gentle, joyful, child-centred spa and hair salon in Kilimani, N
 - **Body / UI (`--font-body`):** `"DM Sans", system-ui, sans-serif`
   - Body text: `text-base leading-relaxed` (`#525266`)
   - Eyebrow labels: `text-xs font-semibold uppercase tracking-[0.18em]`
-  - Pricing & Refs: `tabular-nums font-semibold` (e.g. `KSh 1,500`, `MM-4829`)
+  - Pricing & Refs: `tabular-nums font-semibold` (e.g. `KSh 1,500`, `MM-7KQ2XA`)
 
 ## 4. Layout, Spacing & Elevation
 
@@ -51,7 +52,7 @@ Minnie Miss is a gentle, joyful, child-centred spa and hair salon in Kilimani, N
 
 ## 5. Components & Interaction Standards
 
-- **Header:** Sticky/fixed blurred ivory navbar (`bg-[#FFF8FA]/90 backdrop-blur-md border-b border-border/60`), single clean row (`Home`, `Services`, `About`, `Partners`, `Book`), compact `Book Now` primary pill on desktop, bottom-sheet drawer on mobile with `Escape` handling and `aria-label` controls.
+- **Header:** Sticky/fixed blurred ivory navbar (`bg-[#FFF8FA]/90 backdrop-blur-md border-b border-border/60`), single clean row (`Home`, `Services`, `About`, `Partners`), with one `Book Now` pill at every width, bottom-sheet drawer on mobile with `Escape` handling and `aria-label` controls.
 - **Buttons:** Minimum `44px` tap target height.
   - `.btn-primary`: Solid `#C82E6B`, white text, subtle lift on hover, `active:scale-[0.98]`.
   - `.btn-outline`: Hairline `border-2 border-primary`, primary text, blush fill on hover.
